@@ -5,6 +5,7 @@ export type ViewState = {
   velocity: number
   pitch: number
   dragging: boolean
+  pouringUntil: number // enquanto uma bisnaga trabalha, a câmera abre espaço em cima
 }
 
 export const createView = (reduced: boolean): ViewState => ({
@@ -13,4 +14,5 @@ export const createView = (reduced: boolean): ViewState => ({
   velocity: reduced ? 0 : 1.6,
   pitch: 0,
   dragging: false,
+  pouringUntil: 0,
 })

@@ -48,8 +48,10 @@ export default function CameraRig({ height, focus, view, reduced }: Props) {
       elevation = 0.62 // um pouco mais de cima, para ver a chapa toda
     } else {
       const h = Math.max(1.3, height)
-      wantedTarget.set(0, BOARD_TOP + h * 0.44, 0)
-      frameHeight = h + 1.1
+      // com a bisnaga no ar, sobe o enquadramento para ela aparecer inteira
+      const pouring = t < view.pouringUntil ? 1.5 : 0
+      wantedTarget.set(0, BOARD_TOP + h * 0.44 + pouring * 0.45, 0)
+      frameHeight = h + 1.1 + pouring
       frameWidth = BOARD_RADIUS * 2 + 0.5
     }
     const distance = Math.max(frameHeight / 2 / TAN, frameWidth / 2 / (TAN * aspect), 4.6) * 1.1

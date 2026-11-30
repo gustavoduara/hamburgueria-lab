@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Vector3, type Group } from 'three'
 import type { Layer } from '../../burger/layers'
@@ -6,6 +6,7 @@ import { useActivity } from '../activity'
 import { BOARD_TOP } from '../constants'
 import type { Transfer } from '../griddle/useCooking'
 import Ingredient from '../ingredients/Ingredient'
+import { SAUCE_TOTAL } from '../ingredients/Sauce'
 import { clamp, easeInOutCubic, now } from '../time'
 import type { ViewState } from '../view'
 
@@ -13,14 +14,26 @@ const TRANSFER_TIME = 0.95
 const UP = new Vector3(0, 1, 0)
 const local = new Vector3()
 
-type ItemProps = { layer: Layer; base: number; transfer?: Transfer; view: ViewState; order: number; instant: boolean }
+type ItemProps = {
+  layer: Layer
+  base: number
+  transfer?: Transfer
+  view: ViewState
+  order: number
+  instant: boolean
+  pourTime: (id: string) => number
+}
 
 // Uma camada da pilha. Se veio da chapa, faz o arco até o pão antes de assentar.
-function StackItem({ layer, base, transfer, view, order, instant }: ItemProps) {
+function StackItem({ layer, base, transfer, view, order, instant, pourTime }: ItemProps) {
   const group = useRef<Group>(null)
   const activity = useActivity()
-  // o queijo derrete a partir de quando entra na pilha; vindo da chapa, já chega derretido
-  const arrived = useMemo(() => now(), [])
+  // O queijo derrete a partir de quando entra na pilha (vindo da chapa, já chega derretido).
+  // Molhos novos esperam a vez: a segunda bisnaga começa quando a primeira termina.
+  const arrived = useMemo(
+    () => (instant ? 0 : layer.kind === 'sauce' ? pourTime(layer.id) : now()),
+    [instant, layer.kind, layer.id, pourTime],
+  )
   const meltFrom = transfer || instant ? null : arrived
 
   useFrame(() => {
@@ -53,6 +66,20 @@ type Props = { layers: Layer[]; transfers: Map<string, Transfer>; view: ViewStat
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
 export default function Stack({ layers, transfers, view, instant }: Props) {
+  // Fila das bisnagas. Guardar por id deixa a conta igual mesmo se o React desenhar duas vezes.
+  const pours = useRef(new Map<string, number>())
+  const lastPour = useRef(0)
+  for (const id of [...pours.current.keys()]) if (!layers.some((layer) => layer.id === id)) pours.current.delete(id)
+  const pourTime = useCallback((id: string) => {
+    let start = pours.current.get(id)
+    if (start === undefined) {
+      start = Math.max(now(), lastPour.current)
+      lastPour.current = start + SAUCE_TOTAL
+      pours.current.set(id, start)
+      view.pouringUntil = lastPour.current
+    }
+    return start
+  }, [view])
   let y = BOARD_TOP
   const pattyBase = new Map<number, number>()
   const cheeseCount = new Map<number, number>()
@@ -79,7 +106,16 @@ export default function Stack({ layers, transfers, view, instant }: Props) {
           }
         }
         return (
-          <StackItem key={layer.id} layer={layer} base={base} transfer={transfer} view={view} order={order} instant={instant} />
+          <StackItem
+            key={layer.id}
+            layer={layer}
+            base={base}
+            transfer={transfer}
+            view={view}
+            order={order}
+            instant={instant}
+            pourTime={pourTime}
+          />
         )
       })}
     </group>

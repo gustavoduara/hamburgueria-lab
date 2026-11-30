@@ -5,6 +5,7 @@ import { Cheese } from './Cheese'
 import { Patty } from './Patty'
 import { Lettuce, Onion, Pickles, Tomato } from './Salads'
 import { Bacon, Egg, Jalapeno, OnionRings } from './Extras'
+import { Sauce } from './Sauce'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
 function Placeholder({ layer }: { layer: Layer }) {
@@ -20,7 +21,7 @@ function Placeholder({ layer }: { layer: Layer }) {
 
 type Props = {
   layer: Layer
-  meltFrom?: number | null // queijo: quando começa a derreter (null = já derretido)
+  meltFrom?: number | null // queijo: quando começa a derreter (null = já derretido); molho: quando a bisnaga começa
   order?: number // queijo: posição entre as fatias da mesma carne
 }
 
@@ -51,6 +52,8 @@ export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props)
       return <OnionRings id={layer.id} />
     case 'jalapeno':
       return <Jalapeno id={layer.id} />
+    case 'sauce':
+      return <Sauce variant={layer.variant} id={layer.id} pourAt={meltFrom} />
     default:
       return <Placeholder layer={layer} />
   }
