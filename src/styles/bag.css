@@ -263,7 +263,57 @@
   display: grid;
 }
 
+/* ----- confirmação: animação e resumo lado a lado ----- */
+.confirm-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+.order-player {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.order-player > div:first-child,
+.order-player.is-loading {
+  width: 100%;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--pop);
+}
+
+.order-player.is-loading {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  background: var(--halftone), var(--paper);
+}
+
+.order-player.is-loading svg {
+  width: 50%;
+}
+
+/* os itens do resumo aparecem na hora em que entram na sacola */
+.confirm-lines li {
+  animation: confirm-pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  animation-delay: calc(2.8s + var(--i) * 0.34s);
+}
+
+@keyframes confirm-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
 @media (min-width: 900px) {
+  .confirm-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
   .bag-grid,
   .checkout-grid {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
