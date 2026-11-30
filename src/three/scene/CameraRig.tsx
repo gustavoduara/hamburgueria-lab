@@ -29,7 +29,7 @@ export default function CameraRig({ height, view, reduced }: Props) {
     const h = Math.max(1.3, height)
     const fitHeight = (h + 1.1) / 2 / TAN
     const fitWidth = (BOARD_RADIUS * 2 + 0.5) / 2 / (TAN * aspect)
-    const distance = Math.max(fitHeight, fitWidth, 5.4) * 1.1
+    const distance = Math.max(fitHeight, fitWidth, 4.6) * 1.1
     const elevation = 0.34 + view.pitch
 
     wantedTarget.set(0, BOARD_TOP + h * 0.44, 0)

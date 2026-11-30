@@ -1,0 +1,105 @@
+import { BufferGeometry, Float32BufferAttribute, Vector3 } from 'three'
+import { seededRandom } from '../lib/random'
+
+// Perfil de um sólido de revolução: para t de 0 a 1 devolve [raio, altura].
+export type Profile = (t: number) => [number, number]
+// Ajuste fino de cada ponto depois de girar o perfil (deixa a forma irregular, como comida).
+export type Displace = (point: Vector3, phi: number, t: number) => void
+
+const point = new Vector3()
+
+// Gira um perfil em volta do eixo Y e monta a malha com coordenadas de textura.
+// "planar" projeta a textura de cima (para discos como o miolo do pão e a fatia de tomate).
+export function revolve(
+  profile: Profile,
+  rows: number,
+  segments: number,
+  displace?: Displace,
+  uvMode: 'lathe' | 'planar' = 'lathe',
+  planarRadius = 1,
+) {
+  const positions: number[] = []
+  const uvs: number[] = []
+  const indices: number[] = []
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows
+    const [radius, y] = profile(t)
+    for (let j = 0; j <= segments; j++) {
+      const phi = (j / segments) * Math.PI * 2
+      point.set(Math.sin(phi) * radius, y, Math.cos(phi) * radius)
+      displace?.(point, phi, t)
+      positions.push(point.x, point.y, point.z)
+      if (uvMode === 'planar') uvs.push(0.5 + point.x / (2 * planarRadius), 0.5 - point.z / (2 * planarRadius))
+      else uvs.push(j / segments, t)
+    }
+  }
+  const cols = segments + 1
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < segments; j++) {
+      const a = i * cols + j
+      const b = a + cols
+      indices.push(a, a + 1, b, b, a + 1, b + 1)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setIndex(indices)
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
+  geometry.computeVertexNormals()
+  smoothSeams(geometry, rows, segments, profile)
+  return geometry
+}
+
+// A emenda (onde o giro fecha) e os polos ganham a mesma normal dos dois lados,
+// para não aparecer um risco na luz.
+function smoothSeams(geometry: BufferGeometry, rows: number, segments: number, profile: Profile) {
+  const normal = geometry.getAttribute('normal')
+  const cols = segments + 1
+  const sum = new Vector3()
+  for (let i = 0; i <= rows; i++) {
+    const first = i * cols
+    const last = first + segments
+    if (profile(i / rows)[0] < 1e-3) {
+      sum.set(0, 0, 0)
+      for (let j = 0; j <= segments; j++) sum.add(point.fromBufferAttribute(normal, first + j))
+      sum.normalize()
+      for (let j = 0; j <= segments; j++) normal.setXYZ(first + j, sum.x, sum.y, sum.z)
+      continue
+    }
+    sum.fromBufferAttribute(normal, first).add(point.fromBufferAttribute(normal, last)).normalize()
+    normal.setXYZ(first, sum.x, sum.y, sum.z)
+    normal.setXYZ(last, sum.x, sum.y, sum.z)
+  }
+  normal.needsUpdate = true
+}
+
+// Ondulação suave em volta do círculo: soma de algumas senoides com fases sorteadas.
+export function makeWobble(seed: number, terms: [frequency: number, amplitude: number][]) {
+  const rand = seededRandom(seed)
+  const waves = terms.map(([frequency, amplitude]) => ({ frequency, amplitude, phase: rand() * Math.PI * 2 }))
+  return (phi: number) => waves.reduce((sum, w) => sum + Math.sin(phi * w.frequency + w.phase) * w.amplitude, 0)
+}
+
+// Ponto de um perfil com o mesmo ajuste usado na malha, para apoiar coisas sobre a superfície.
+export function surfacePoint(profile: Profile, displace: Displace | undefined, t: number, phi: number, target = new Vector3()) {
+  const [radius, y] = profile(t)
+  target.set(Math.sin(phi) * radius, y, Math.cos(phi) * radius)
+  displace?.(target, phi, t)
+  return target
+}
+
+const ahead = new Vector3()
+const behind = new Vector3()
+const side = new Vector3()
+
+// Normal da superfície por diferenças pequenas: para encostar sementes e pingos certinho.
+export function surfaceNormal(profile: Profile, displace: Displace | undefined, t: number, phi: number, target = new Vector3()) {
+  const e = 0.002
+  surfacePoint(profile, displace, Math.min(1, t + e), phi, ahead)
+  surfacePoint(profile, displace, Math.max(0, t - e), phi, behind)
+  const along = ahead.sub(behind)
+  surfacePoint(profile, displace, t, phi + e, side)
+  surfacePoint(profile, displace, t, phi - e, behind)
+  const around = side.sub(behind)
+  return target.crossVectors(around, along).normalize()
+}

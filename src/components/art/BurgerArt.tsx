@@ -45,7 +45,9 @@ function wobblyEdge(x0: number, x1: number, y: number, amp: number, step: number
 }
 
 function BunBottom({ top, bottom, layer }: Box) {
-  const bun = findBun(layer.variant as BunId) ?? buns[0]
+  const [id, toast] = layer.variant.split(':')
+  const bun = findBun(id as BunId) ?? buns[0]
+  const crumb = toast === 'tostado' ? '#dca15a' : bun.crumb
   return (
     <g>
       <path
@@ -53,7 +55,7 @@ function BunBottom({ top, bottom, layer }: Box) {
         fill={bun.crust}
         {...outline}
       />
-      <path d={`M35 ${top + 2.5} H225 V${top + 8} Q130 ${top + 12} 35 ${top + 8} Z`} fill={bun.crumb} />
+      <path d={`M35 ${top + 2.5} H225 V${top + 8} Q130 ${top + 12} 35 ${top + 8} Z`} fill={crumb} />
       <path d={`M44 ${bottom - 7} Q130 ${bottom - 3} 216 ${bottom - 7}`} stroke="#fff" strokeOpacity={0.18} strokeWidth={3} fill="none" strokeLinecap="round" />
     </g>
   )

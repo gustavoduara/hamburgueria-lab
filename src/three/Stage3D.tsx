@@ -9,6 +9,7 @@ import Kitchen from './scene/Kitchen'
 import Lights from './scene/Lights'
 import Turntable from './scene/Turntable'
 import Stack from './stack/Stack'
+import { DetailContext, FULL } from './quality'
 import { createView } from './view'
 
 export type Stage3DProps = {
@@ -67,7 +68,7 @@ function Scene({ layers, shadows, reduced }: SceneProps) {
       <Lights shadows={shadows} />
       <Kitchen shadows={shadows} />
       <Turntable view={view}>
-        <Stack layers={layers} shadows={shadows} />
+        <Stack layers={layers} />
       </Turntable>
       <CameraRig height={height} view={view} reduced={reduced} />
     </>
@@ -105,7 +106,9 @@ export default function Stage3D({ layers, label, onFail, onReady }: Stage3DProps
         }}
       >
         <ActivityContext.Provider value={activity}>
-          <Scene layers={layers} shadows={shadows} reduced={reduced} />
+          <DetailContext.Provider value={FULL}>
+            <Scene layers={layers} shadows={shadows} reduced={reduced} />
+          </DetailContext.Provider>
           <ActivityWatcher />
           <FirstFrame onReady={onReady} />
         </ActivityContext.Provider>

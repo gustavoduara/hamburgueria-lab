@@ -1,25 +1,27 @@
 import type { Layer } from '../../burger/layers'
+import { useDetail } from '../quality'
+import { BunBottom, BunTop } from './Buns'
 
-// Peça provisória de cada camada: um disco na cor do ingrediente, com a altura certa.
-// Nas próximas etapas cada tipo ganha a sua forma e textura feitas por código.
-function Placeholder({ layer, shadows }: { layer: Layer; shadows: boolean }) {
-  if (layer.kind === 'bun-top') {
-    return (
-      <mesh scale={[1, layer.height, 1]} castShadow={shadows} receiveShadow={shadows}>
-        <sphereGeometry args={[1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color={layer.color} roughness={0.5} />
-      </mesh>
-    )
-  }
+// Peça provisória para as camadas que ainda não ganharam forma própria.
+function Placeholder({ layer }: { layer: Layer }) {
+  const detail = useDetail()
   const radius = layer.kind === 'lettuce' ? 1.12 : layer.kind === 'patty' ? 1.04 : layer.kind === 'cheese' ? 1.08 : 0.96
   return (
-    <mesh position-y={layer.height / 2} castShadow={shadows} receiveShadow={shadows}>
+    <mesh position-y={layer.height / 2} castShadow={detail.shadows} receiveShadow={detail.shadows}>
       <cylinderGeometry args={[radius, radius, layer.height, 40]} />
       <meshStandardMaterial color={layer.color} roughness={0.6} />
     </mesh>
   )
 }
 
-export default function Ingredient({ layer, shadows }: { layer: Layer; shadows: boolean }) {
-  return <Placeholder layer={layer} shadows={shadows} />
+// Escolhe a forma 3D de cada camada. A origem de cada peça é a base da camada.
+export default function Ingredient({ layer }: { layer: Layer }) {
+  switch (layer.kind) {
+    case 'bun-top':
+      return <BunTop variant={layer.variant} />
+    case 'bun-bottom':
+      return <BunBottom variant={layer.variant} />
+    default:
+      return <Placeholder layer={layer} />
+  }
 }

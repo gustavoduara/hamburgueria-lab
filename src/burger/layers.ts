@@ -53,7 +53,7 @@ export const LAYER_HEIGHT: Record<LayerKind, number> = {
   rings: 0.16,
   jalapeno: 0.06,
   sauce: 0.04,
-  'bun-top': 0.86,
+  'bun-top': 0.74,
 }
 
 const toppingKind: Record<ToppingId, LayerKind> = {
@@ -76,7 +76,15 @@ export function layersOf(config: BurgerConfig, { withTop = false }: Options = {}
   const meat = findMeat(config.meat)
 
   if (bun) {
-    add({ id: 'bun-bottom', kind: 'bun-bottom', variant: bun.id, name: `${bun.short} (base)`, color: bun.color, step: 'pao' })
+    add({
+      id: 'bun-bottom',
+      kind: 'bun-bottom',
+      // selado na manteiga muda a cor do miolo, que é a parte que aparece
+      variant: config.toasted ? `${bun.id}:tostado` : bun.id,
+      name: config.toasted ? `${bun.short} selado na manteiga (base)` : `${bun.short} (base)`,
+      color: bun.color,
+      step: 'pao',
+    })
   }
 
   const doneness = effectiveDoneness(config)
@@ -131,7 +139,7 @@ export function layersOf(config: BurgerConfig, { withTop = false }: Options = {}
       id: 'bun-top',
       kind: 'bun-top',
       variant: bun.id,
-      name: config.toasted ? `${bun.short} selado na manteiga` : `${bun.short} (topo)`,
+      name: `${bun.short} (topo)`,
       color: bun.color,
       step: 'final',
     })

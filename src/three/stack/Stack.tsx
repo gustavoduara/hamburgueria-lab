@@ -3,7 +3,7 @@ import { BOARD_TOP } from '../constants'
 import Ingredient from '../ingredients/Ingredient'
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
-export default function Stack({ layers, shadows }: { layers: Layer[]; shadows: boolean }) {
+export default function Stack({ layers }: { layers: Layer[] }) {
   let y = BOARD_TOP
   return (
     <group>
@@ -12,7 +12,7 @@ export default function Stack({ layers, shadows }: { layers: Layer[]; shadows: b
         y += layer.height
         return (
           <group key={layer.id} position-y={base}>
-            <Ingredient layer={layer} shadows={shadows} />
+            <Ingredient layer={layer} />
           </group>
         )
       })}
