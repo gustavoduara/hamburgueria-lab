@@ -138,7 +138,8 @@ export function layersOf(config: BurgerConfig, { withTop = false }: Options = {}
     add({
       id: 'bun-top',
       kind: 'bun-top',
-      variant: bun.id,
+      // a bandeirinha vai espetada no pão de cima
+      variant: config.flag ? `${bun.id}:bandeira` : bun.id,
       name: `${bun.short} (topo)`,
       color: bun.color,
       step: 'final',

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import type { Layer } from '../burger/layers'
+import type { WrapId } from '../data/ingredients'
+import Wrap from './stack/Wrap'
 import { stackHeight } from '../burger/layers'
 import { useReducedMotion } from '../lib/motionPreference'
 import { ActivityContext, ActivityWatcher, createActivity, useActivity } from './activity'
@@ -18,6 +20,8 @@ export type Stage3DProps = {
   layers: Layer[]
   label: string
   griddleOn?: boolean // montador nas etapas de carne e queijo: a carne passa pela chapa
+  wrapped?: boolean
+  wrapStyle?: WrapId
   onFail: () => void
   onReady?: () => void
 }
@@ -56,9 +60,16 @@ function FirstFrame({ onReady }: { onReady?: () => void }) {
   return null
 }
 
-type SceneProps = { layers: Layer[]; shadows: boolean; reduced: boolean; griddleOn: boolean }
+type SceneProps = {
+  layers: Layer[]
+  shadows: boolean
+  reduced: boolean
+  griddleOn: boolean
+  wrapped: boolean
+  wrapStyle: WrapId
+}
 
-function Scene({ layers, shadows, reduced, griddleOn }: SceneProps) {
+function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle }: SceneProps) {
   const activity = useActivity()
   const view = useMemo(() => createView(reduced), [reduced])
   const cooking = useCooking(layers, griddleOn && !reduced)
@@ -78,6 +89,8 @@ function Scene({ layers, shadows, reduced, griddleOn }: SceneProps) {
     .map((layer) => ({ layer, start: cooking.onGriddle.get(layer.id)! }))
   const griddleCheeses = layers.filter((layer) => layer.kind === 'cheese' && cooking.onGriddle.has(`patty-${layer.patty}`))
   const height = stackHeight(stackLayers)
+  // a bandeirinha passa do pão: a câmera reserva espaço para ela
+  const headroom = stackLayers.at(-1)?.variant.includes('bandeira') ? 0.8 : 0
 
   // qualquer mudança no burger acorda a cena para mostrar a novidade
   useEffect(() => activity.wake(1.2), [layers, activity])
@@ -88,14 +101,23 @@ function Scene({ layers, shadows, reduced, griddleOn }: SceneProps) {
       <Kitchen shadows={shadows} />
       <Turntable view={view}>
         <Stack layers={stackLayers} transfers={cooking.transfers} view={view} instant={reduced} />
+        <Wrap wrapped={wrapped} style={wrapStyle} height={height} view={view} instant={reduced} />
       </Turntable>
       <Griddle patties={onGriddle} cheeses={griddleCheeses} total={cooking.total} />
-      <CameraRig height={height} focus={onGriddle.length ? 'griddle' : 'stack'} view={view} reduced={reduced} />
+      <CameraRig height={height + headroom} focus={onGriddle.length ? 'griddle' : 'stack'} view={view} reduced={reduced} />
     </>
   )
 }
 
-export default function Stage3D({ layers, label, griddleOn = false, onFail, onReady }: Stage3DProps) {
+export default function Stage3D({
+  layers,
+  label,
+  griddleOn = false,
+  wrapped = false,
+  wrapStyle = 'kraft',
+  onFail,
+  onReady,
+}: Stage3DProps) {
   const host = useRef<HTMLDivElement>(null)
   const inView = useInView(host)
   const pageVisible = usePageVisible()
@@ -127,7 +149,14 @@ export default function Stage3D({ layers, label, griddleOn = false, onFail, onRe
       >
         <ActivityContext.Provider value={activity}>
           <DetailContext.Provider value={FULL}>
-            <Scene layers={layers} shadows={shadows} reduced={reduced} griddleOn={griddleOn} />
+            <Scene
+              layers={layers}
+              shadows={shadows}
+              reduced={reduced}
+              griddleOn={griddleOn}
+              wrapped={wrapped}
+              wrapStyle={wrapStyle}
+            />
           </DetailContext.Provider>
           <ActivityWatcher />
           <FirstFrame onReady={onReady} />

@@ -51,6 +51,25 @@
   pointer-events: none;
 }
 
+.stage-action {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--pop);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.stage-action[aria-pressed='true'] {
+  background: var(--mustard);
+}
+
 .builder-panel {
   display: grid;
   gap: 14px;

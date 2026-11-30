@@ -47,6 +47,8 @@ export default function BuilderPage() {
   const [config, dispatch] = useReducer(builderReducer, initial.config)
   const [step, setStep] = useState<StepId>(initial.step)
   const [notice, setNotice] = useState('')
+  // na finalização dá para ver como fica embrulhado antes de pedir
+  const [previewWrap, setPreviewWrap] = useState(false)
   const reduced = useReducedMotion()
   const stepHead = useRef<HTMLDivElement>(null)
 
@@ -69,6 +71,7 @@ export default function BuilderPage() {
   function go(target: StepId) {
     setStep(target)
     setNotice('')
+    setPreviewWrap(false)
     requestAnimationFrame(() =>
       stepHead.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }),
     )
@@ -95,7 +98,14 @@ export default function BuilderPage() {
             flag={config.flag}
             label={description}
             griddleOn={step === 'carne' || step === 'queijo'}
+            wrapped={step === 'final' && previewWrap}
+            wrapStyle={config.wrap}
           />
+          {step === 'final' && (
+            <button type="button" className="stage-action" aria-pressed={previewWrap} onClick={() => setPreviewWrap((on) => !on)}>
+              {previewWrap ? 'Desembrulhar' : 'Ver embrulhado'}
+            </button>
+          )}
           {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
         </div>
       </section>

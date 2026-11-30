@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
 import type { Layer } from '../burger/layers'
+import type { WrapId } from '../data/ingredients'
 import BurgerArt from '../components/art/BurgerArt'
 import { supportsWebGL } from './webgl'
 import './stage.css'
@@ -29,11 +30,13 @@ type Props = {
   label: string
   flag?: boolean
   griddleOn?: boolean
+  wrapped?: boolean
+  wrapStyle?: WrapId
 }
 
 // Palco do hambúrguer: 3D quando o aparelho permite; senão, a ilustração com o mesmo
 // burger, e o pedido continua funcionando normalmente.
-export default function BurgerStage({ layers, label, flag, griddleOn }: Props) {
+export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, wrapStyle }: Props) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [ready, setReady] = useState(false)
@@ -77,6 +80,8 @@ export default function BurgerStage({ layers, label, flag, griddleOn }: Props) {
             layers={layers}
             label={label}
             griddleOn={griddleOn}
+            wrapped={wrapped}
+            wrapStyle={wrapStyle}
             onFail={() => setFailed(true)}
             onReady={() => setReady(true)}
           />

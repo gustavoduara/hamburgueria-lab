@@ -1,7 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import {
   BufferGeometry,
   Color,
+  CylinderGeometry,
+  DoubleSide,
+  PlaneGeometry,
+  type Group,
   Float32BufferAttribute,
   InstancedMesh,
   Matrix4,
@@ -17,7 +22,10 @@ import { LAYER_HEIGHT } from '../../burger/layers'
 import { hashString, seededRandom } from '../../lib/random'
 import { makeWobble, revolve, surfaceNormal, surfacePoint, type Displace, type Profile } from '../geometry'
 import { useDetail, type Detail } from '../quality'
-import { clamp } from '../time'
+import { clamp, easeOutBack, now } from '../time'
+import { useActivity } from '../activity'
+import { makeTexture } from '../textures'
+import { drawMark } from '../../brand/drawLogo'
 import { crumbTexture, crustBumpTexture } from './bunTextures'
 
 type Look = {
@@ -194,6 +202,39 @@ function toppingMesh(id: BunId, detail: Detail, profile: Profile, displace: Disp
   })
 }
 
+// Bandeirinha da casa espetada no pão, com a logo. Aparece com um pulinho.
+const flagTexture = () =>
+  makeTexture('bandeira', 256, 176, (ctx, w, h) => {
+    ctx.fillStyle = '#c4321a'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#ffbe2e'
+    ctx.lineWidth = 12
+    ctx.strokeRect(6, 6, w - 12, h - 12)
+    drawMark(ctx, w / 2 - 62, h / 2 - 62, 124)
+  })
+const stickGeometry = new CylinderGeometry(0.016, 0.016, 1, 8)
+const flagGeometry = new PlaneGeometry(0.42, 0.29)
+const stickMaterial = new MeshStandardMaterial({ color: '#d8b07a', roughness: 0.7 })
+let flagMaterial: MeshStandardMaterial | null = null
+
+function Flag() {
+  const group = useRef<Group>(null)
+  const activity = useActivity()
+  const born = useMemo(() => now(), [])
+  flagMaterial ??= new MeshStandardMaterial({ map: flagTexture(), side: DoubleSide, roughness: 0.6 })
+  useFrame(() => {
+    const k = clamp((now() - born) / 0.5)
+    if (k < 1) activity.wake(0.2)
+    group.current?.scale.setScalar(Math.max(0.0001, easeOutBack(k, 2.2)))
+  })
+  return (
+    <group ref={group} position={[0.22, TOP_H - 0.12, 0.08]} rotation={[0, 0.5, 0.06]}>
+      <mesh geometry={stickGeometry} material={stickMaterial} position-y={0.36} dispose={null} />
+      <mesh geometry={flagGeometry} material={flagMaterial} position={[0.22, 0.72, 0]} dispose={null} />
+    </group>
+  )
+}
+
 export function BunTop({ variant }: { variant: string }) {
   const id = (variant.split(':')[0] as BunId) in looks ? (variant.split(':')[0] as BunId) : 'brioche'
   const detail = useDetail()
@@ -213,6 +254,7 @@ export function BunTop({ variant }: { variant: string }) {
     <group>
       <mesh geometry={geometry} material={crustMaterial(id, detail)} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
       {topping && <primitive object={topping} dispose={null} />}
+      {variant.includes('bandeira') && <Flag />}
     </group>
   )
 }
