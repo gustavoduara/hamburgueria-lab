@@ -80,6 +80,25 @@ export function makeWobble(seed: number, terms: [frequency: number, amplitude: n
   return (phi: number) => waves.reduce((sum, w) => sum + Math.sin(phi * w.frequency + w.phase) * w.amplitude, 0)
 }
 
+// Ruído suave em 2D (valores sorteados numa grade, interpolados): calombos irregulares.
+export function makeNoise2D(seed: number) {
+  const hash = (x: number, y: number) => {
+    let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0
+    h = Math.imul(h ^ (h >>> 13), 1274126177)
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+  }
+  const fade = (t: number) => t * t * (3 - 2 * t)
+  return (x: number, y: number) => {
+    const xi = Math.floor(x)
+    const yi = Math.floor(y)
+    const xf = fade(x - xi)
+    const yf = fade(y - yi)
+    const top = hash(xi, yi) + (hash(xi + 1, yi) - hash(xi, yi)) * xf
+    const bottom = hash(xi, yi + 1) + (hash(xi + 1, yi + 1) - hash(xi, yi + 1)) * xf
+    return top + (bottom - top) * yf
+  }
+}
+
 // Ponto de um perfil com o mesmo ajuste usado na malha, para apoiar coisas sobre a superfície.
 export function surfacePoint(profile: Profile, displace: Displace | undefined, t: number, phi: number, target = new Vector3()) {
   const [radius, y] = profile(t)

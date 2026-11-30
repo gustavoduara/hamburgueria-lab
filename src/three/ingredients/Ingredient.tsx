@@ -1,6 +1,7 @@
 import type { Layer } from '../../burger/layers'
 import { useDetail } from '../quality'
 import { BunBottom, BunTop } from './Buns'
+import { Patty } from './Patty'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
 function Placeholder({ layer }: { layer: Layer }) {
@@ -21,6 +22,8 @@ export default function Ingredient({ layer }: { layer: Layer }) {
       return <BunTop variant={layer.variant} />
     case 'bun-bottom':
       return <BunBottom variant={layer.variant} />
+    case 'patty':
+      return <Patty variant={layer.variant} />
     default:
       return <Placeholder layer={layer} />
   }
