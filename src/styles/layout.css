@@ -1,0 +1,220 @@
+/* ===== estrutura: topo, conteúdo, rodapé e barra de atalhos do celular ===== */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--mustard);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ----- topo ----- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: var(--line);
+  background: var(--paper);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-h);
+}
+
+.topbar-brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-right: auto;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topnav {
+  display: none;
+  gap: 4px;
+}
+
+.topnav a {
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.topnav a:hover {
+  border-color: var(--ink);
+}
+
+.topnav a[aria-current='page'] {
+  border-color: var(--ink);
+  background: var(--mustard);
+}
+
+.bag-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 14px 6px 12px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--pop);
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.bag-button:active {
+  box-shadow: 0 0 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+.bag-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ketchup);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* ----- conteúdo ----- */
+.app-main {
+  flex: 1;
+  outline: none;
+}
+
+/* ----- rodapé ----- */
+.footer {
+  margin-top: 48px;
+  border-top: var(--line);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.footer::before {
+  content: '';
+  display: block;
+  height: 14px;
+  background: var(--gingham);
+  border-bottom: var(--line);
+}
+
+.footer-inner {
+  display: grid;
+  gap: 14px;
+  padding-block: 28px calc(28px + var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+.footer .logo {
+  color: var(--paper);
+}
+
+.footer p {
+  max-width: 60ch;
+  color: #d9c9b6;
+  font-size: 0.92rem;
+}
+
+/* ----- barra de atalhos (só no celular) ----- */
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 6px 6px env(safe-area-inset-bottom);
+  border-top: var(--line);
+  background: var(--ink);
+}
+
+.tabbar a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border-radius: 14px;
+  color: #e9dccb;
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.tabbar a[aria-current='page'] {
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+.tabbar .bag-count {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 19px;
+  height: 19px;
+  font-size: 0.7rem;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+@media (min-width: 860px) {
+  .topnav {
+    display: flex;
+  }
+
+  .tabbar {
+    display: none;
+  }
+
+  .footer-inner {
+    padding-bottom: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .bag-button .bag-label {
+    display: none;
+  }
+}

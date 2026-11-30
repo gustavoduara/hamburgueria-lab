@@ -1,0 +1,41 @@
+/* ===== identidade da Empilha =====
+   Cores de lanchonete: carvão da chapa, papel kraft, mostarda e ketchup.
+   Cartões e botões têm contorno escuro e sombra deslocada, como adesivos. */
+:root {
+  --ink: #2a1d17;
+  --ink-soft: #5d4c42;
+  --ink-faint: #8a786b;
+  --paper: #fbf3e4;
+  --paper-deep: #f2e2c4;
+  --card: #fffaf1;
+  --mustard: #ffbe2e;
+  --mustard-soft: #ffe6a6;
+  --mustard-deep: #e29700;
+  --ketchup: #c4321a;
+  --ketchup-soft: #fbd9cf;
+  --ketchup-deep: #94230f;
+  --pickle: #4c7a24;
+  --pickle-soft: #dcebc4;
+  --bun: #e9a03b;
+
+  --font: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-s: 10px;
+  --radius: 16px;
+  --radius-l: 24px;
+  --line: 2px solid var(--ink);
+  --pop: 3px 3px 0 var(--ink);
+  --pop-l: 5px 5px 0 var(--ink);
+
+  --gutter: 16px;
+  --max: 1160px;
+  --header-h: 64px;
+  --tabbar-h: 66px;
+
+  /* xadrez de toalha de lanchonete, usado como faixa decorativa */
+  --gingham: repeating-conic-gradient(var(--ketchup) 0 25%, var(--card) 0 50%) 0 0 / 14px 14px;
+  /* pontinhos de retícula, como impressão em papel de embrulho */
+  --halftone: radial-gradient(circle, rgb(42 29 23 / 0.12) 1.2px, transparent 1.6px) 0 0 / 12px 12px;
+
+  color-scheme: light;
+}

@@ -3,11 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Hamburgueria fictícia com montador de hambúrguer em 3D. Projeto de portfólio." />
-    <title>Hamburgueria</title>
+    <meta name="description" content="Empilha: hamburgueria fictícia em que você monta o seu hambúrguer e vê tudo em 3D. Projeto de portfólio." />
+    <meta name="theme-color" content="#fbf3e4" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Empilha · Hamburgueria de montar</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Aparece enquanto o site é baixado; o React substitui assim que abre. -->
+      <div class="abertura" role="status" aria-label="Carregando a Empilha">
+        <style>
+          .abertura{position:fixed;inset:0;display:grid;place-items:center;background:#fbf3e4}
+          .abertura-anel{position:absolute;width:148px;height:148px;border-radius:50%;border:8px solid #f2e2c4;border-top-color:#c4321a;animation:abertura-gira .9s linear infinite}
+          .abertura svg{width:104px;height:104px}
+          @keyframes abertura-gira{to{transform:rotate(360deg)}}
+          @media (prefers-reduced-motion:reduce){.abertura-anel{animation:none;border-color:#c4321a #f2e2c4 #f2e2c4 #f2e2c4}}
+        </style>
+        <span class="abertura-anel"></span>
+        <img src="./favicon.svg" alt="" width="104" height="104" />
+      </div>
+    </div>
+    <noscript>A Empilha precisa de JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

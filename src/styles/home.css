@@ -1,0 +1,54 @@
+/* ===== página inicial ===== */
+.hero {
+  padding-top: 20px;
+}
+
+.hero-card {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  overflow: hidden;
+  padding: 24px 20px;
+  background: var(--halftone), var(--mustard);
+  box-shadow: var(--pop-l);
+}
+
+.hero-text {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+}
+
+.hero-text .muted {
+  max-width: 46ch;
+  color: var(--ink);
+}
+
+.hero-text .eyebrow {
+  color: var(--ink);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-art {
+  display: grid;
+  place-items: center;
+}
+
+.hero-art svg {
+  width: min(220px, 62vw);
+  height: auto;
+  filter: drop-shadow(6px 6px 0 var(--ink));
+  transform: rotate(-8deg);
+}
+
+@media (min-width: 760px) {
+  .hero-card {
+    grid-template-columns: 1.3fr 1fr;
+    padding: 40px;
+  }
+}
