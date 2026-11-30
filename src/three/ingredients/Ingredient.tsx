@@ -3,6 +3,7 @@ import { useDetail } from '../quality'
 import { BunBottom, BunTop } from './Buns'
 import { Cheese } from './Cheese'
 import { Patty } from './Patty'
+import { Lettuce, Onion, Pickles, Tomato } from './Salads'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
 function Placeholder({ layer }: { layer: Layer }) {
@@ -33,6 +34,14 @@ export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props)
       return <Patty variant={layer.variant} />
     case 'cheese':
       return <Cheese variant={layer.variant} order={order} meltFrom={meltFrom} />
+    case 'lettuce':
+      return <Lettuce id={layer.id} />
+    case 'tomato':
+      return <Tomato id={layer.id} />
+    case 'onion':
+      return <Onion id={layer.id} />
+    case 'pickles':
+      return <Pickles id={layer.id} />
     default:
       return <Placeholder layer={layer} />
   }

@@ -80,6 +80,16 @@ export function makeWobble(seed: number, terms: [frequency: number, amplitude: n
   return (phi: number) => waves.reduce((sum, w) => sum + Math.sin(phi * w.frequency + w.phase) * w.amplitude, 0)
 }
 
+// Disco com lateral e duas faces separadas: as faces usam textura projetada de cima
+// (rodela de tomate, picles, jalapeño), e a lateral faz o papel da casca.
+export function discParts(radius: number, height: number, segments: number, displace?: Displace) {
+  return {
+    side: revolve((t) => [radius, t * height], 2, segments, displace),
+    top: revolve((t) => [(1 - t) * radius, height], 4, segments, displace, 'planar', radius),
+    bottom: revolve((t) => [t * radius, 0], 4, segments, displace, 'planar', radius),
+  }
+}
+
 // Ruído suave em 2D (valores sorteados numa grade, interpolados): calombos irregulares.
 export function makeNoise2D(seed: number) {
   const hash = (x: number, y: number) => {
