@@ -8,6 +8,8 @@ import { hashHrefs, useCleanHashLocation } from './lib/hashLocation'
 
 // Cada página além da inicial vira um arquivo separado, baixado só quando for aberta.
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
+const StorePage = lazy(() => import('./pages/StorePage'))
+const ProductPage = lazy(() => import('./pages/ProductPage'))
 
 // Rotas com # (ex.: #/montar) funcionam em qualquer hospedagem estática, sem servidor.
 export default function App() {
@@ -18,6 +20,8 @@ export default function App() {
           <Switch>
             <Route path="/" component={HomePage} />
             <Route path="/montar" component={BuilderPage} />
+            <Route path="/restaurante" component={StorePage} />
+            <Route path="/produto/:id" component={ProductPage} />
             <Route component={NotFoundPage} />
           </Switch>
         </Suspense>

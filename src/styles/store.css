@@ -1,0 +1,102 @@
+/* ===== página da casa ===== */
+.store {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px;
+}
+
+.store-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.store-head svg {
+  flex-shrink: 0;
+}
+
+.store-head .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.store-story {
+  max-width: 62ch;
+  font-size: 1.05rem;
+}
+
+.store-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.store-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+}
+
+.store-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+}
+
+.store-map {
+  width: 100%;
+  height: auto;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+}
+
+.hours,
+.areas {
+  display: grid;
+  gap: 2px;
+}
+
+.hours li,
+.areas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.hours li span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hours .is-today {
+  background: var(--mustard-soft);
+  font-weight: 750;
+}
+
+.areas li span:first-child {
+  flex: 1;
+}
+
+.store-note {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.store-note p {
+  color: #e7d9c6;
+}
+
+@media (min-width: 760px) {
+  .store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { buns, findBun, type BunId } from '../../data/ingredients'
 import type { Layer, LayerKind } from '../../burger/layers'
 import { randomFor } from '../../lib/random'
@@ -336,9 +336,10 @@ type Props = {
   flag?: boolean
   className?: string
   title?: string
+  stagger?: boolean // cada camada ganha a variável --i, para animar a montagem com CSS
 }
 
-export default function BurgerArt({ layers, flag = false, className, title }: Props) {
+export default function BurgerArt({ layers, flag = false, className, title, stagger = false }: Props) {
   const total = layers.reduce((sum, layer) => sum + artHeight(layer), 0)
   const hasTop = layers.at(-1)?.kind === 'bun-top'
   const headroom = flag && hasTop ? 46 : 14
@@ -362,11 +363,13 @@ export default function BurgerArt({ layers, flag = false, className, title }: Pr
       aria-hidden={title ? undefined : true}
     >
       <ellipse cx={130} cy={height - 9} rx={108} ry={7} fill={INK} opacity={0.14} />
-      {boxes.map((box) => (
-        <g key={box.layer.id}>{drawers[box.layer.kind](box)}</g>
+      {boxes.map((box, i) => (
+        <g key={box.layer.id} className={stagger ? 'art-layer' : undefined} style={stagger ? ({ '--i': i } as CSSProperties) : undefined}>
+          {drawers[box.layer.kind](box)}
+        </g>
       ))}
       {flag && hasTop && (
-        <g>
+        <g className={stagger ? 'art-layer' : undefined} style={stagger ? ({ '--i': boxes.length } as CSSProperties) : undefined}>
           <path d={`M150 ${topY + 12} V${topY - 36}`} stroke="#c99a5f" strokeWidth={3} strokeLinecap="round" />
           <path d={`M150 ${topY - 36} L188 ${topY - 28} L150 ${topY - 20} Z`} fill="#c4321a" {...outline} strokeWidth={2} />
           <circle cx={162} cy={topY - 28} r={3} fill="#ffbe2e" />

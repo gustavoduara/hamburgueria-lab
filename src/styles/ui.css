@@ -120,3 +120,54 @@
 .muted {
   color: var(--ink-soft);
 }
+
+/* contador com menos e mais */
+.stepper {
+  display: inline-grid;
+  grid-template-columns: 44px minmax(80px, auto) 44px;
+  align-items: center;
+  overflow: hidden;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border: 0;
+  background: var(--mustard);
+}
+
+.stepper button:disabled {
+  background: var(--paper-deep);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.stepper output {
+  padding: 0 8px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* bolinha de aberto ou fechado */
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ketchup);
+}
+
+.status.is-open .status-dot {
+  background: var(--pickle);
+  box-shadow: 0 0 0 3px var(--pickle-soft);
+}
+
+/* etiquetas em cima do nome de um item */
+.menu-row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

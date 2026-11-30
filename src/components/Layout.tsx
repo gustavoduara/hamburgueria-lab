@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Logo } from '../brand/Logo'
 import Icon, { type IconName } from './Icon'
@@ -24,6 +24,11 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   const main = useRef<HTMLElement>(null)
   const current = (href: string) => (isActive(location, href) ? 'page' : undefined)
+
+  // Página nova começa do topo, como num site comum.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location])
   // No montador a barra de atalhos e o rodapé saem para sobrar espaço para o burger.
   const focused = isActive(location, '/montar')
 
