@@ -7,6 +7,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     // O pacote do 3D é grande de propósito, mas só é baixado quando o montador abre.
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 1100,
   },
 })

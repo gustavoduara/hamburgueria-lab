@@ -4,8 +4,8 @@ import { builderReducer } from '../burger/builderReducer'
 import { emptyBurger, missingSteps, sanitizeBurger, type BurgerConfig } from '../burger/config'
 import { layersOf } from '../burger/layers'
 import { priceOf } from '../burger/pricing'
-import BurgerArt from '../components/art/BurgerArt'
 import Icon from '../components/Icon'
+import BurgerStage from '../stage/BurgerStage'
 import PriceTicker from '../components/PriceTicker'
 import { money } from '../lib/money'
 import { readJSON, writeJSON } from '../lib/storage'
@@ -90,7 +90,7 @@ export default function BuilderPage() {
     <div className="builder wrap">
       <section className="builder-stage" aria-label="Prévia do seu hambúrguer">
         <div className="stage-frame">
-          <BurgerArt layers={layers} flag={config.flag} className="stage-art" title={description} />
+          <BurgerStage layers={layers} flag={config.flag} label={description} />
           {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
         </div>
       </section>

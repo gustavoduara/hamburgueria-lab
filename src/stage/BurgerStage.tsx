@@ -1,0 +1,80 @@
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import type { Layer } from '../burger/layers'
+import BurgerArt from '../components/art/BurgerArt'
+import { supportsWebGL } from './webgl'
+import './stage.css'
+
+// O 3D (three.js + react-three-fiber) fica num arquivo à parte, baixado só aqui.
+const loadStage = () => import('../three/Stage3D')
+let LazyStage = lazy(loadStage)
+export const preloadStage = () => {
+  if (supportsWebGL()) loadStage().catch(() => {})
+}
+
+class StageBoundary extends Component<{ onError: () => void; children: ReactNode }, { broken: boolean }> {
+  state = { broken: false }
+  static getDerivedStateFromError() {
+    return { broken: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.broken ? null : this.props.children
+  }
+}
+
+type Props = {
+  layers: Layer[]
+  label: string
+  flag?: boolean
+}
+
+// Palco do hambúrguer: 3D quando o aparelho permite; senão, a ilustração com o mesmo
+// burger, e o pedido continua funcionando normalmente.
+export default function BurgerStage({ layers, label, flag }: Props) {
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [ready, setReady] = useState(false)
+  const supported = supportsWebGL()
+
+  const art = <BurgerArt layers={layers} flag={flag} className="stage-art" title={label} />
+
+  if (!supported || failed) {
+    return (
+      <div className="stage-fallback">
+        {art}
+        <p className="stage-note" role="status">
+          O 3D não abriu neste aparelho, mas dá para montar e pedir normalmente.
+          {supported && (
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => {
+                // se o arquivo do 3D falhou ao baixar, tenta buscar de novo
+                LazyStage = lazy(loadStage)
+                setReady(false)
+                setFailed(false)
+                setAttempt((value) => value + 1)
+              }}
+            >
+              Tentar de novo
+            </button>
+          )}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {/* a ilustração segura o lugar enquanto o 3D chega */}
+      {!ready && <div className="stage-fallback is-loading">{art}</div>}
+      <StageBoundary key={attempt} onError={() => setFailed(true)}>
+        <Suspense fallback={null}>
+          <LazyStage layers={layers} label={label} onFail={() => setFailed(true)} onReady={() => setReady(true)} />
+        </Suspense>
+      </StageBoundary>
+    </>
+  )
+}
