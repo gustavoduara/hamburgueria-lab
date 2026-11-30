@@ -4,6 +4,7 @@ import { BunBottom, BunTop } from './Buns'
 import { Cheese } from './Cheese'
 import { Patty } from './Patty'
 import { Lettuce, Onion, Pickles, Tomato } from './Salads'
+import { Bacon, Egg, Jalapeno, OnionRings } from './Extras'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
 function Placeholder({ layer }: { layer: Layer }) {
@@ -42,6 +43,14 @@ export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props)
       return <Onion id={layer.id} />
     case 'pickles':
       return <Pickles id={layer.id} />
+    case 'bacon':
+      return <Bacon id={layer.id} />
+    case 'egg':
+      return <Egg id={layer.id} />
+    case 'rings':
+      return <OnionRings id={layer.id} />
+    case 'jalapeno':
+      return <Jalapeno id={layer.id} />
     default:
       return <Placeholder layer={layer} />
   }

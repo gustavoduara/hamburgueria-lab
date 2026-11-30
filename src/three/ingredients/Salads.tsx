@@ -145,9 +145,9 @@ export function Tomato({ id }: { id: string }) {
     <group>
       {slices.map((slice, k) => (
         <group key={k} position={slice.position} rotation={slice.tilt}>
-          <mesh geometry={slice.parts.side} material={skin} castShadow={detail.shadows} receiveShadow={detail.shadows} />
-          <mesh geometry={slice.parts.top} material={face} castShadow={detail.shadows} receiveShadow={detail.shadows} />
-          <mesh geometry={slice.parts.bottom} material={face} />
+          <mesh geometry={slice.parts.side} material={skin} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
+          <mesh geometry={slice.parts.top} material={face} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
+          <mesh geometry={slice.parts.bottom} material={face} dispose={null} />
         </group>
       ))}
     </group>
