@@ -1,0 +1,101 @@
+/* ===== página de um burger da casa ===== */
+.burger-page {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  padding: 6px 12px 6px 8px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.burger-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.burger-stage {
+  display: grid;
+  gap: 10px;
+}
+
+.burger-stage .stage-frame {
+  position: relative;
+  height: clamp(300px, 52svh, 520px);
+  overflow: hidden;
+  border: var(--line);
+  border-radius: var(--radius-l);
+  background: var(--halftone), radial-gradient(circle at 50% 62%, #ffe7a3 0%, #ffcc4d 55%, #f5ad1f 100%);
+  box-shadow: var(--pop);
+}
+
+.burger-stage .replay {
+  justify-self: start;
+}
+
+.burger-info {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.burger-parts {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--ink-faint);
+  border-radius: var(--radius);
+}
+
+.burger-parts li::before {
+  content: '• ';
+  color: var(--ketchup);
+  font-weight: 800;
+}
+
+.burger-price {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.burger-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.burger-actions > .btn {
+  justify-self: start;
+}
+
+.product-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-buy .btn {
+  flex: 1;
+  min-width: 190px;
+}
+
+@media (min-width: 900px) {
+  .burger-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .burger-stage {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+}

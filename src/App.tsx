@@ -10,6 +10,7 @@ import { hashHrefs, useCleanHashLocation } from './lib/hashLocation'
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
 const StorePage = lazy(() => import('./pages/StorePage'))
 const ProductPage = lazy(() => import('./pages/ProductPage'))
+const BurgerPage = lazy(() => import('./pages/BurgerPage'))
 
 // Rotas com # (ex.: #/montar) funcionam em qualquer hospedagem estática, sem servidor.
 export default function App() {
@@ -19,7 +20,8 @@ export default function App() {
         <Suspense fallback={<PageFallback />}>
           <Switch>
             <Route path="/" component={HomePage} />
-            <Route path="/montar" component={BuilderPage} />
+            <Route path="/montar/:base?" component={BuilderPage} />
+            <Route path="/burger/:id" component={BurgerPage} />
             <Route path="/restaurante" component={StorePage} />
             <Route path="/produto/:id" component={ProductPage} />
             <Route component={NotFoundPage} />

@@ -7,6 +7,9 @@ import ProductArt from '../components/art/ProductArt'
 import Icon from '../components/Icon'
 import MenuRow from '../components/MenuRow'
 import { categoryNames, fromPrice, products, type Category } from '../data/products'
+import { readyBurgers } from '../data/readyBurgers'
+import { describeBurger } from '../burger/describe'
+import { priceOf } from '../burger/pricing'
 import { neighborhoods, openStatus, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
 import { useReducedMotion } from '../lib/motionPreference'
@@ -25,7 +28,7 @@ const coverBurger: BurgerConfig = {
   flag: true,
 }
 
-type SectionId = 'monte' | Category
+type SectionId = 'monte' | 'burgers' | Category
 
 export default function HomePage() {
   const [query, setQuery] = useState('')
@@ -35,13 +38,23 @@ export default function HomePage() {
   const cheapest = Math.min(...neighborhoods.map((n) => n.fee))
   const coverLayers = useMemo(() => layersOf(coverBurger, { withTop: true }), [])
 
+  // a busca olha nomes, descrições e ingredientes dos burgers da casa
+  const burgerResults = useMemo(
+    () =>
+      query.trim()
+        ? readyBurgers.filter((burger) => matches(query, burger.name, burger.description, describeBurger(burger.config).join(' '), 'burger hamburguer'))
+        : [],
+    [query],
+  )
   const results = useMemo(
     () => (query.trim() ? products.filter((product) => matches(query, product.name, product.description, categoryNames[product.category])) : []),
     [query],
   )
+  const found = burgerResults.length + results.length
 
   const chips: { id: SectionId; label: string }[] = [
     { id: 'monte', label: 'Monte o seu' },
+    { id: 'burgers', label: 'Burgers da casa' },
     { id: 'acompanhamentos', label: 'Acompanhamentos' },
     { id: 'bebidas', label: 'Bebidas' },
     { id: 'sobremesas', label: 'Sobremesas' },
@@ -56,6 +69,18 @@ export default function HomePage() {
     if (element) sections.current.set(id, element)
     else sections.current.delete(id)
   }
+
+  const burgerRow = (burger: (typeof readyBurgers)[number]) => (
+    <MenuRow
+      key={burger.id}
+      href={`/burger/${burger.id}`}
+      name={burger.name}
+      description={burger.description}
+      price={money(priceOf(burger.config).total)}
+      art={<BurgerArt layers={layersOf(burger.config, { withTop: true })} flag={burger.config.flag} />}
+      tags={burger.tags}
+    />
+  )
 
   const productList = (category: Category) =>
     products
@@ -139,10 +164,11 @@ export default function HomePage() {
       {query.trim() ? (
         <section className="wrap menu-section" aria-live="polite">
           <h2>
-            {results.length ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}` : 'Nada encontrado'} para “{query.trim()}”
+            {found ? `${found} ${found === 1 ? 'resultado' : 'resultados'}` : 'Nada encontrado'} para “{query.trim()}”
           </h2>
-          {results.length ? (
+          {found ? (
             <ul className="menu-list">
+              {burgerResults.map(burgerRow)}
               {results.map((product) => (
                 <MenuRow
                   key={product.id}
@@ -176,6 +202,12 @@ export default function HomePage() {
                 <Icon name="layers" size={56} strokeWidth={1.6} />
               </span>
             </Link>
+          </section>
+
+          <section className="wrap menu-section" ref={register('burgers')} aria-labelledby="burgers-titulo">
+            <h2 id="burgers-titulo">Burgers da casa</h2>
+            <p className="muted section-note">Toque em um para ver a montagem em 3D. Dá para personalizar qualquer um.</p>
+            <ul className="menu-list">{readyBurgers.map(burgerRow)}</ul>
           </section>
 
           {(['acompanhamentos', 'bebidas', 'sobremesas'] as Category[]).map((category) => (

@@ -159,6 +159,11 @@
   gap: 12px;
 }
 
+.section-note {
+  margin-top: -6px;
+  font-size: 0.9rem;
+}
+
 .menu-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px;

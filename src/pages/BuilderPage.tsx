@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useLocation, useParams } from 'wouter'
+import { findReadyBurger } from '../data/readyBurgers'
 import { steps, type StepId } from '../data/ingredients'
 import { builderReducer } from '../burger/builderReducer'
 import { emptyBurger, missingSteps, sanitizeBurger, type BurgerConfig } from '../burger/config'
@@ -15,14 +17,18 @@ import '../styles/builder.css'
 
 const DRAFT_KEY = 'empilha:montador'
 
-type Draft = { config: BurgerConfig; step: StepId }
+type Draft = { config: BurgerConfig; step: StepId; base?: string }
 
 // O burger em montagem fica guardado só nesta aba, para não se perder ao trocar de página.
-function loadDraft(): Draft {
-  const saved = readJSON<{ config?: unknown; step?: unknown }>('session', DRAFT_KEY)
+// Vindo de "Personalizar", começa com a receita do burger da casa.
+function loadDraft(baseId?: string): Draft {
+  const preset = findReadyBurger(baseId)
+  if (preset) return { config: preset.config, step: 'pao', base: preset.id }
+  const saved = readJSON<{ config?: unknown; step?: unknown; base?: unknown }>('session', DRAFT_KEY)
   const config = sanitizeBurger(saved?.config) ?? emptyBurger
   const step = steps.find((item) => item.id === saved?.step)?.id ?? 'pao'
-  return { config, step }
+  const base = findReadyBurger(typeof saved?.base === 'string' ? saved.base : undefined)?.id
+  return { config, step, base }
 }
 
 function isStepDone(step: StepId, config: BurgerConfig) {
@@ -43,9 +49,13 @@ function isStepDone(step: StepId, config: BurgerConfig) {
 }
 
 export default function BuilderPage() {
-  const [initial] = useState(loadDraft)
+  const params = useParams<{ base?: string }>()
+  const [, navigate] = useLocation()
+  const [initial] = useState(() => loadDraft(params.base))
   const [config, dispatch] = useReducer(builderReducer, initial.config)
   const [step, setStep] = useState<StepId>(initial.step)
+  const [base, setBase] = useState(initial.base)
+  const preset = findReadyBurger(base)
   const [notice, setNotice] = useState('')
   // na finalização dá para ver como fica embrulhado antes de pedir
   const [previewWrap, setPreviewWrap] = useState(false)
@@ -60,7 +70,13 @@ export default function BuilderPage() {
   const missing = missingSteps(config)
   const blocked = info.required && missing.includes(step)
 
-  useEffect(() => writeJSON('session', DRAFT_KEY, { config, step }), [config, step])
+  useEffect(() => writeJSON('session', DRAFT_KEY, { config, step, base }), [config, step, base])
+
+  // A receita já foi copiada para o rascunho: o endereço volta a ser /montar, assim
+  // recarregar a página não apaga o que a pessoa mudou.
+  useEffect(() => {
+    if (params.base) navigate('/montar', { replace: true })
+  }, [params.base, navigate])
 
   useEffect(() => {
     if (!notice) return
@@ -108,12 +124,16 @@ export default function BuilderPage() {
 
       <section className="builder-panel">
         <header className="builder-head">
-          <h1>Monte o seu</h1>
+          <div>
+            <h1>{preset ? 'Personalize' : 'Monte o seu'}</h1>
+            {preset && <p className="hint">Partindo do {preset.name}. Mude o que quiser.</p>}
+          </div>
           <button
             type="button"
             className="btn ghost small"
             onClick={() => {
               dispatch({ type: 'reset' })
+              setBase(undefined)
               go('pao')
             }}
           >
