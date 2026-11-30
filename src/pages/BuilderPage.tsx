@@ -100,12 +100,8 @@ export default function BuilderPage() {
             griddleOn={step === 'carne' || step === 'queijo'}
             wrapped={step === 'final' && previewWrap}
             wrapStyle={config.wrap}
+            onToggleWrap={step === 'final' ? () => setPreviewWrap((on) => !on) : undefined}
           />
-          {step === 'final' && (
-            <button type="button" className="stage-action" aria-pressed={previewWrap} onClick={() => setPreviewWrap((on) => !on)}>
-              {previewWrap ? 'Desembrulhar' : 'Ver embrulhado'}
-            </button>
-          )}
           {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
         </div>
       </section>

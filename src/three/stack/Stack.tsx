@@ -4,12 +4,12 @@ import { Vector3, type Group } from 'three'
 import type { Layer } from '../../burger/layers'
 import { hashString } from '../../lib/random'
 import { useActivity } from '../activity'
-import { BOARD_TOP } from '../constants'
 import type { Transfer } from '../griddle/useCooking'
 import Ingredient from '../ingredients/Ingredient'
 import { SAUCE_TOTAL } from '../ingredients/Sauce'
 import { clamp, easeInOutCubic, easeOutBack, now } from '../time'
 import type { ViewState } from '../view'
+import { layoutStack } from './layout'
 import { dropFrom, rest, retarget, sample, squash, type Impact, type Motion } from './motion'
 
 const DROP_HEIGHT = 2.6
@@ -32,6 +32,7 @@ type ItemProps = {
   entry: Entry
   transfer?: Transfer
   settleAfter: number
+  delay: number // na vista separada, cada camada sai um pouco depois da de baixo
   view: ViewState
   order: number
   pourTime: (id: string, notBefore: number) => number
@@ -39,7 +40,7 @@ type ItemProps = {
 
 // Uma camada da pilha: entra caindo (ou deslizando, ou vindo da chapa), quica de leve,
 // e se acomoda quando alguém sai de baixo dela.
-function StackItem({ layer, base, entry, transfer, settleAfter, view, order, pourTime }: ItemProps) {
+function StackItem({ layer, base, entry, transfer, settleAfter, delay, view, order, pourTime }: ItemProps) {
   const group = useRef<Group>(null)
   const activity = useActivity()
   const spin = useMemo(() => (hashString(layer.id) % 2 ? 1 : -1) * (1.4 + (hashString(layer.id) % 7) / 10), [layer.id])
@@ -50,7 +51,7 @@ function StackItem({ layer, base, entry, transfer, settleAfter, view, order, pou
   const lastBase = useRef(base)
   if (!motion.current) motion.current = entry.kind === 'drop' ? dropFrom(DROP_HEIGHT, base, entry.at) : rest(base)
   if (base !== lastBase.current) {
-    pending.current = { target: base, at: base < lastBase.current ? Math.max(now(), settleAfter) : now() }
+    pending.current = { target: base, at: (base < lastBase.current ? Math.max(now(), settleAfter) : now()) + delay }
     lastBase.current = base
   }
 
@@ -140,15 +141,23 @@ function ExitingItem({ exit }: { exit: Exit }) {
   )
 }
 
-type Props = { layers: Layer[]; transfers: Map<string, Transfer>; view: ViewState; instant: boolean }
+type Props = {
+  layers: Layer[]
+  exploded: boolean
+  transfers: Map<string, Transfer>
+  view: ViewState
+  instant: boolean
+}
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
-export default function Stack({ layers, transfers, view, instant }: Props) {
+export default function Stack({ layers, exploded, transfers, view, instant }: Props) {
   const memory = useRef({
     entries: new Map<string, Entry>(),
     known: new Map<string, { layer: Layer; base: number; top: boolean; order: number }>(),
     exits: new Map<string, Exit>(),
     settleAfter: 0,
+    exploded,
+    explodeChangedAt: -Infinity,
   })
   const pours = useRef(new Map<string, number>())
   const lastPour = useRef(0)
@@ -156,19 +165,15 @@ export default function Stack({ layers, transfers, view, instant }: Props) {
   const m = memory.current
   const t = now()
 
-  // posição de cada camada e ordem das fatias de queijo em cada carne
-  const placed: { layer: Layer; base: number; order: number }[] = []
-  let y = BOARD_TOP
-  const cheeseCount = new Map<number, number>()
-  for (const layer of layers) {
-    let order = 0
-    if (layer.kind === 'cheese') {
-      order = cheeseCount.get(layer.patty ?? 0) ?? 0
-      cheeseCount.set(layer.patty ?? 0, order + 1)
-    }
-    placed.push({ layer, base: y, order })
-    y += layer.height
+  // posição de cada camada (empilhada ou separada) e ordem das fatias de queijo
+  const { placed } = layoutStack(layers, exploded)
+  if (m.exploded !== exploded) {
+    m.exploded = exploded
+    m.explodeChangedAt = t
   }
+  // ao separar, sobe primeiro a de cima; ao juntar, desce primeiro a de baixo
+  const cascade = (index: number) =>
+    t - m.explodeChangedAt < 0.05 ? (exploded ? (placed.length - 1 - index) * 0.045 : index * 0.035) : 0
 
   // Quem saiu ganha uma animação de saída; quem ficou por cima espera e se acomoda.
   const ids = new Set(layers.map((layer) => layer.id))
@@ -224,7 +229,7 @@ export default function Stack({ layers, transfers, view, instant }: Props) {
 
   return (
     <group>
-      {placed.map(({ layer, base, order }) => {
+      {placed.map(({ layer, base, order, index }) => {
         let transfer: Transfer | undefined
         if (layer.kind === 'patty') transfer = transfers.get(layer.id)
         else if (layer.kind === 'cheese') {
@@ -242,6 +247,7 @@ export default function Stack({ layers, transfers, view, instant }: Props) {
             entry={entry}
             transfer={entry.kind === 'transfer' ? transfer : undefined}
             settleAfter={m.settleAfter}
+            delay={cascade(index)}
             view={view}
             order={order}
             pourTime={pourTime}

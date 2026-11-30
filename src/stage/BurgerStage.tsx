@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import Icon from '../components/Icon'
 import type { Layer } from '../burger/layers'
 import type { WrapId } from '../data/ingredients'
 import BurgerArt from '../components/art/BurgerArt'
@@ -32,15 +33,26 @@ type Props = {
   griddleOn?: boolean
   wrapped?: boolean
   wrapStyle?: WrapId
+  onToggleWrap?: () => void // mostra o botão "Ver embrulhado"
 }
 
 // Palco do hambúrguer: 3D quando o aparelho permite; senão, a ilustração com o mesmo
 // burger, e o pedido continua funcionando normalmente.
-export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, wrapStyle }: Props) {
+export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, wrapStyle, onToggleWrap }: Props) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [ready, setReady] = useState(false)
+  const [exploded, setExploded] = useState(false)
   const supported = supportsWebGL()
+
+  // Mudou o burger: junta as camadas de novo para a novidade cair no lugar certo.
+  const signature = layers.map((layer) => `${layer.id}:${layer.variant}`).join('|')
+  const [seen, setSeen] = useState(signature)
+  if (seen !== signature) {
+    setSeen(signature)
+    setExploded(false)
+  }
+  const toggle = () => setExploded((value) => !value)
 
   const art = <BurgerArt layers={layers} flag={flag} className="stage-art" title={label} />
 
@@ -82,11 +94,32 @@ export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, w
             griddleOn={griddleOn}
             wrapped={wrapped}
             wrapStyle={wrapStyle}
+            exploded={exploded}
+            onToggleExplode={toggle}
             onFail={() => setFailed(true)}
             onReady={() => setReady(true)}
           />
         </Suspense>
       </StageBoundary>
+      {ready && layers.length > 1 && (
+        <>
+          <button type="button" className="stage-explode" aria-pressed={exploded} onClick={toggle}>
+            <Icon name="layers" size={18} />
+            {exploded ? 'Juntar' : 'Separar'}
+          </button>
+          {!exploded && (
+            <p className="stage-hint" aria-hidden="true">
+              <Icon name="rotate" size={15} />
+              Toque para separar · arraste para girar
+            </p>
+          )}
+          {onToggleWrap && !exploded && (
+            <button type="button" className="stage-action" aria-pressed={!!wrapped} onClick={onToggleWrap}>
+              {wrapped ? 'Desembrulhar' : 'Ver embrulhado'}
+            </button>
+          )}
+        </>
+      )}
     </>
   )
 }

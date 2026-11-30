@@ -41,3 +41,121 @@
   font-weight: 650;
   text-align: center;
 }
+
+.stage3d:focus-visible {
+  outline: 3px solid var(--ketchup);
+  outline-offset: -3px;
+}
+
+/* ----- nomes da vista separada ----- */
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.stage-labels.is-open {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+.stage-labels li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 2px 9px 2px 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.stage-labels li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 14px;
+  height: 2px;
+  margin-right: 6px;
+  background: var(--ink);
+}
+
+/* ----- botões sobre o palco ----- */
+.stage-action {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--pop);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.stage-action[aria-pressed='true'] {
+  background: var(--mustard);
+}
+
+.stage-explode {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 13px 5px 10px;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--pop);
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.stage-explode[aria-pressed='true'] {
+  background: var(--mustard);
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 150px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(42 29 23 / 0.72);
+  color: var(--paper);
+  font-size: 0.74rem;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .stage-labels li {
+    font-size: 0.82rem;
+  }
+}
