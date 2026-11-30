@@ -1,0 +1,180 @@
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { steps, type StepId } from '../data/ingredients'
+import { builderReducer } from '../burger/builderReducer'
+import { emptyBurger, missingSteps, sanitizeBurger, type BurgerConfig } from '../burger/config'
+import { layersOf } from '../burger/layers'
+import { priceOf } from '../burger/pricing'
+import BurgerArt from '../components/art/BurgerArt'
+import Icon from '../components/Icon'
+import PriceTicker from '../components/PriceTicker'
+import { money } from '../lib/money'
+import { readJSON, writeJSON } from '../lib/storage'
+import { useReducedMotion } from '../lib/motionPreference'
+import StepPanel from './builder/StepPanels'
+import '../styles/builder.css'
+
+const DRAFT_KEY = 'empilha:montador'
+
+type Draft = { config: BurgerConfig; step: StepId }
+
+// O burger em montagem fica guardado só nesta aba, para não se perder ao trocar de página.
+function loadDraft(): Draft {
+  const saved = readJSON<{ config?: unknown; step?: unknown }>('session', DRAFT_KEY)
+  const config = sanitizeBurger(saved?.config) ?? emptyBurger
+  const step = steps.find((item) => item.id === saved?.step)?.id ?? 'pao'
+  return { config, step }
+}
+
+function isStepDone(step: StepId, config: BurgerConfig) {
+  switch (step) {
+    case 'pao':
+      return !!config.bun
+    case 'carne':
+      return !!config.meat
+    case 'queijo':
+      return config.cheeses.length > 0
+    case 'extras':
+      return config.toppings.length > 0
+    case 'molhos':
+      return config.sauces.length > 0
+    case 'final':
+      return false
+  }
+}
+
+export default function BuilderPage() {
+  const [initial] = useState(loadDraft)
+  const [config, dispatch] = useReducer(builderReducer, initial.config)
+  const [step, setStep] = useState<StepId>(initial.step)
+  const [notice, setNotice] = useState('')
+  const reduced = useReducedMotion()
+  const stepHead = useRef<HTMLDivElement>(null)
+
+  const index = steps.findIndex((item) => item.id === step)
+  const info = steps[index]
+  const next = steps[index + 1]
+  const prices = useMemo(() => priceOf(config), [config])
+  const layers = useMemo(() => layersOf(config, { withTop: step === 'final' }), [config, step])
+  const missing = missingSteps(config)
+  const blocked = info.required && missing.includes(step)
+
+  useEffect(() => writeJSON('session', DRAFT_KEY, { config, step }), [config, step])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 3400)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  function go(target: StepId) {
+    setStep(target)
+    setNotice('')
+    requestAnimationFrame(() =>
+      stepHead.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }),
+    )
+  }
+
+  function goNext() {
+    if (blocked) {
+      setNotice(step === 'pao' ? 'Escolha um pão para continuar.' : 'Escolha o tipo de carne para continuar.')
+      return
+    }
+    if (next) go(next.id)
+  }
+
+  const description = layers.length
+    ? `Prévia do hambúrguer com ${layers.map((layer) => layer.name).join(', ')}`
+    : 'Prévia vazia: escolha um pão para começar'
+
+  return (
+    <div className="builder wrap">
+      <section className="builder-stage" aria-label="Prévia do seu hambúrguer">
+        <div className="stage-frame">
+          <BurgerArt layers={layers} flag={config.flag} className="stage-art" title={description} />
+          {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
+        </div>
+      </section>
+
+      <section className="builder-panel">
+        <header className="builder-head">
+          <h1>Monte o seu</h1>
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={() => {
+              dispatch({ type: 'reset' })
+              go('pao')
+            }}
+          >
+            Recomeçar
+          </button>
+        </header>
+
+        <nav className="step-tabs" aria-label="Etapas do montador">
+          {steps.map((item, i) => {
+            const done = isStepDone(item.id, config)
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={done ? 'is-done' : undefined}
+                aria-current={item.id === step ? 'step' : undefined}
+                onClick={() => go(item.id)}
+              >
+                <span className="step-num">{done ? <Icon name="check" size={15} strokeWidth={3} /> : i + 1}</span>
+                {item.short}
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="step-head" ref={stepHead}>
+          <div>
+            <span className="eyebrow">
+              Etapa {index + 1} de {steps.length}
+            </span>
+            <h2>{info.title}</h2>
+            <p className="hint">{info.rule}</p>
+          </div>
+          <span className="step-price" aria-label={`Nesta etapa: ${money(prices[step])}`}>
+            {money(prices[step])}
+          </span>
+        </div>
+
+        <p className="notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+
+        <StepPanel step={step} config={config} dispatch={dispatch} notify={setNotice} />
+      </section>
+
+      <div className="builder-bar">
+        <div className="bar-total">
+          <small>Total</small>
+          <PriceTicker cents={prices.total} className="bar-price" />
+          <span className="sr-only" aria-live="polite">
+            Total: {money(prices.total)}
+          </span>
+        </div>
+        <div className="bar-actions">
+          {index > 0 && (
+            <button
+              type="button"
+              className="btn ghost square"
+              onClick={() => go(steps[index - 1].id)}
+              aria-label="Voltar para a etapa anterior"
+            >
+              <Icon name="back" />
+            </button>
+          )}
+          {next && (
+            <button type="button" className="btn" aria-disabled={blocked || undefined} onClick={goNext}>
+              Próximo: {next.short}
+              <Icon name="next" size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

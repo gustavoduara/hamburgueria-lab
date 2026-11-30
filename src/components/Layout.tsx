@@ -24,9 +24,11 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   const main = useRef<HTMLElement>(null)
   const current = (href: string) => (isActive(location, href) ? 'page' : undefined)
+  // No montador a barra de atalhos e o rodapé saem para sobrar espaço para o burger.
+  const focused = isActive(location, '/montar')
 
   return (
-    <div className="app">
+    <div className={focused ? 'app app--focus' : 'app'}>
       {/* Um link comum mudaria a rota (#), então o atalho só leva o foco ao conteúdo. */}
       <a
         className="skip-link"

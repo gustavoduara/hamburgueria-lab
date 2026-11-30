@@ -1,0 +1,7 @@
+const formatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+// Recebe centavos e devolve "R$ 12,50".
+export const money = (cents: number) => formatter.format(cents / 100)
+
+// Para preços de adicionais: "grátis" ou "+ R$ 2,50".
+export const plusPrice = (cents: number) => (cents === 0 ? 'grátis' : `+ ${money(cents)}`)

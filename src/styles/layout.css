@@ -199,6 +199,27 @@
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+.app--focus .tabbar,
+.app--focus .footer {
+  display: none;
+}
+
+.page-fallback {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+
+.page-fallback svg {
+  animation: fallback-bob 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fallback-bob {
+  to {
+    transform: translateY(-8px) rotate(-6deg);
+  }
+}
+
 @media (min-width: 860px) {
   .topnav {
     display: flex;
