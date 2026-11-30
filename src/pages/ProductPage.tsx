@@ -4,6 +4,8 @@ import ProductArt from '../components/art/ProductArt'
 import Icon from '../components/Icon'
 import { categoryNames, findProduct } from '../data/products'
 import { money } from '../lib/money'
+import { addProduct } from '../state/bag'
+import { showToast } from '../state/toast'
 import { Stepper } from './builder/parts'
 import NotFoundPage from './NotFoundPage'
 import '../styles/product.css'
@@ -64,7 +66,15 @@ export default function ProductPage() {
 
           <div className="product-buy">
             <Stepper label="quantidade" value={quantity} min={1} max={10} onChange={setQuantity} />
-            <button type="button" className="btn" disabled title="A sacola entra na próxima etapa do projeto">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                addProduct(product.id, choice.id, quantity)
+                showToast(`${product.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
+                setQuantity(1)
+              }}
+            >
               Adicionar · {money(choice.price * quantity)}
             </button>
           </div>

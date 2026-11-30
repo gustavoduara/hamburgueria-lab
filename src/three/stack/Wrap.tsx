@@ -9,8 +9,9 @@ import { BOARD_TOP } from '../constants'
 import { makeTexture } from '../textures'
 import { clamp, easeInOutCubic, easeOutBack, easeOutCubic, now } from '../time'
 import type { ViewState } from '../view'
+import { WRAP_SECONDS } from '../../stage/timing'
 
-export const WRAP_TIME = 1.35
+export const WRAP_TIME = WRAP_SECONDS
 const SEGMENTS = 72
 
 // Papel do embrulho com a marca carimbada: kraft com fibras ou xadrez de lanchonete.

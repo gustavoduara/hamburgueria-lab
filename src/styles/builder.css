@@ -469,6 +469,28 @@
   white-space: nowrap;
 }
 
+/* última etapa: os dois jeitos de adicionar ocupam uma linha própria */
+.builder-bar.is-last {
+  flex-wrap: wrap;
+}
+
+.bar-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.bar-add .btn {
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.builder:has(.builder-bar.is-last) {
+  padding-bottom: calc(var(--bar-h) + 76px + env(safe-area-inset-bottom) + 28px);
+}
+
 @media (max-width: 400px) {
   .bar-price {
     font-size: 1.2rem;

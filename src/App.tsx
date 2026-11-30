@@ -11,6 +11,9 @@ const BuilderPage = lazy(() => import('./pages/BuilderPage'))
 const StorePage = lazy(() => import('./pages/StorePage'))
 const ProductPage = lazy(() => import('./pages/ProductPage'))
 const BurgerPage = lazy(() => import('./pages/BurgerPage'))
+const BagPage = lazy(() => import('./pages/BagPage'))
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
+const ConfirmationPage = lazy(() => import('./pages/ConfirmationPage'))
 
 // Rotas com # (ex.: #/montar) funcionam em qualquer hospedagem estática, sem servidor.
 export default function App() {
@@ -24,6 +27,9 @@ export default function App() {
             <Route path="/burger/:id" component={BurgerPage} />
             <Route path="/restaurante" component={StorePage} />
             <Route path="/produto/:id" component={ProductPage} />
+            <Route path="/sacola" component={BagPage} />
+            <Route path="/finalizar" component={CheckoutPage} />
+            <Route path="/pedido" component={ConfirmationPage} />
             <Route component={NotFoundPage} />
           </Switch>
         </Suspense>

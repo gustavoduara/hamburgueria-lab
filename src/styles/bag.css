@@ -1,0 +1,277 @@
+/* ===== sacola, finalização e confirmação ===== */
+.bag,
+.checkout,
+.confirm {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.bag-grid,
+.checkout-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+.bag-list {
+  display: grid;
+  gap: 12px;
+}
+
+.bag-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+}
+
+.bag-art {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--halftone), var(--paper-deep);
+}
+
+.bag-art svg {
+  width: 62px;
+  height: 62px;
+}
+
+.bag-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bag-details {
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.bag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bag-row .stepper {
+  grid-template-columns: 38px minmax(40px, auto) 38px;
+}
+
+.bag-row .stepper button {
+  height: 36px;
+}
+
+.bag-price {
+  font-weight: 800;
+}
+
+.bag-remove {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 38px;
+  height: 38px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.bag-remove:hover {
+  background: var(--ketchup-soft);
+}
+
+.bag-summary,
+.checkout-summary {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.bag-summary dl,
+.checkout-summary dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.bag-summary dl div,
+.checkout-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bag-summary dd,
+.checkout-summary dd {
+  margin: 0;
+  font-weight: 750;
+  text-align: right;
+}
+
+.checkout-summary .total {
+  padding-top: 8px;
+  border-top: var(--line);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.bag-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 48px;
+  text-align: center;
+}
+
+.bag-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ----- finalização ----- */
+.checkout-form {
+  display: grid;
+  gap: 18px;
+}
+
+.checkout-form fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.checkout-form legend {
+  padding: 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.radio-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.radio-card:has(input:checked) {
+  background: var(--mustard-soft);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.radio-card input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ketchup);
+}
+
+.radio-card span {
+  display: grid;
+}
+
+.radio-card small {
+  color: var(--ink-soft);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.field input,
+.field select {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 500;
+}
+
+.privacy {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--pickle-soft);
+  font-size: 0.88rem;
+}
+
+.privacy svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.summary-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.summary-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirm-lines {
+  display: grid;
+  gap: 10px;
+}
+
+.confirm-lines li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirm-lines .bag-art {
+  width: 56px;
+  height: 56px;
+}
+
+.confirm-lines .bag-art svg {
+  width: 48px;
+  height: 48px;
+}
+
+.confirm-lines li > span:nth-child(2) {
+  display: grid;
+}
+
+@media (min-width: 900px) {
+  .bag-grid,
+  .checkout-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .bag-summary,
+  .checkout-summary {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+}

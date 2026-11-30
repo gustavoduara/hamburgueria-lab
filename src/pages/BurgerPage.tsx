@@ -6,6 +6,8 @@ import { priceOf } from '../burger/pricing'
 import Icon from '../components/Icon'
 import { findReadyBurger } from '../data/readyBurgers'
 import { money } from '../lib/money'
+import { addBurger } from '../state/bag'
+import { showToast } from '../state/toast'
 import BurgerStage from '../stage/BurgerStage'
 import { Stepper } from './builder/parts'
 import NotFoundPage from './NotFoundPage'
@@ -62,7 +64,15 @@ export default function BurgerPage() {
             </Link>
             <div className="product-buy">
               <Stepper label="quantidade" value={quantity} min={1} max={10} onChange={setQuantity} />
-              <button type="button" className="btn" disabled title="A sacola entra na próxima etapa do projeto">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  addBurger(burger.config, quantity, burger.id)
+                  showToast(`${burger.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
+                  setQuantity(1)
+                }}
+              >
                 Adicionar · {money(price * quantity)}
               </button>
             </div>

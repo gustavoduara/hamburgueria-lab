@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Logo } from '../brand/Logo'
 import Icon, { type IconName } from './Icon'
+import { countOf, useBag } from '../state/bag'
+import { useToast } from '../state/toast'
 
 type NavLink = { href: string; label: string; short: string; icon: IconName }
 
@@ -23,6 +25,8 @@ function isActive(location: string, href: string) {
 export default function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation()
   const main = useRef<HTMLElement>(null)
+  const count = countOf(useBag())
+  const toast = useToast()
   const current = (href: string) => (isActive(location, href) ? 'page' : undefined)
 
   // Página nova começa do topo, como num site comum.
@@ -61,6 +65,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link href={bagLink.href} className="bag-button" aria-current={current(bagLink.href)}>
             <Icon name="bag" />
             <span className="bag-label">Sacola</span>
+            {count > 0 && (
+              <span className="bag-count" aria-label={`${count} ${count === 1 ? 'item' : 'itens'}`}>
+                {count}
+              </span>
+            )}
           </Link>
         </div>
       </header>
@@ -84,9 +93,24 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link key={link.href} href={link.href} aria-current={current(link.href)}>
             <Icon name={link.icon} size={22} />
             {link.short}
+            {link.href === '/sacola' && count > 0 && (
+              <span className="bag-count" aria-label={`${count} ${count === 1 ? 'item' : 'itens'}`}>
+                {count}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
+
+      <div className="toast-area" role="status" aria-live="polite">
+        {toast && (
+          <p key={toast.id} className="toast">
+            <Icon name="check" size={18} strokeWidth={3} />
+            {toast.text}
+            {toast.link && <Link href={toast.link.href}>{toast.link.label}</Link>}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

@@ -4,13 +4,18 @@ import { findReadyBurger } from '../data/readyBurgers'
 import { steps, type StepId } from '../data/ingredients'
 import { builderReducer } from '../burger/builderReducer'
 import { emptyBurger, missingSteps, sanitizeBurger, type BurgerConfig } from '../burger/config'
+import { addBurger } from '../state/bag'
+import { showToast } from '../state/toast'
+import { WRAP_SECONDS } from '../stage/timing'
+import { supportsWebGL } from '../stage/webgl'
+import { prefersReducedMotion } from '../lib/motionPreference'
 import { layersOf } from '../burger/layers'
 import { priceOf } from '../burger/pricing'
 import Icon from '../components/Icon'
 import BurgerStage from '../stage/BurgerStage'
 import PriceTicker from '../components/PriceTicker'
 import { money } from '../lib/money'
-import { readJSON, writeJSON } from '../lib/storage'
+import { readJSON, removeKey, writeJSON } from '../lib/storage'
 import { useReducedMotion } from '../lib/motionPreference'
 import StepPanel from './builder/StepPanels'
 import '../styles/builder.css'
@@ -59,6 +64,8 @@ export default function BuilderPage() {
   const [notice, setNotice] = useState('')
   // na finalização dá para ver como fica embrulhado antes de pedir
   const [previewWrap, setPreviewWrap] = useState(false)
+  // depois de clicar em adicionar: o pão já fechou, agora o burger é embrulhado
+  const [closing, setClosing] = useState<null | 'finalizar' | 'continuar'>(null)
   const reduced = useReducedMotion()
   const stepHead = useRef<HTMLDivElement>(null)
 
@@ -93,6 +100,31 @@ export default function BuilderPage() {
     )
   }
 
+  function add(then: 'finalizar' | 'continuar') {
+    if (missing.length) {
+      setNotice(missing[0] === 'pao' ? 'Falta escolher o pão.' : 'Falta escolher a carne.')
+      go(missing[0])
+      return
+    }
+    setClosing(then)
+  }
+
+  // Espera o embrulho terminar antes de colocar na sacola e sair da página.
+  useEffect(() => {
+    if (!closing) return
+    const wait = supportsWebGL() && !prefersReducedMotion() ? WRAP_SECONDS * 1000 + 450 : 250
+    const timer = setTimeout(() => {
+      addBurger(config, 1, base)
+      removeKey('session', DRAFT_KEY)
+      if (closing === 'finalizar') navigate('/finalizar')
+      else {
+        navigate('/')
+        showToast('Burger na sacola!', { href: '/sacola', label: 'Ver sacola' })
+      }
+    }, wait)
+    return () => clearTimeout(timer)
+  }, [closing]) // config e base não mudam enquanto embrulha: os botões ficam travados
+
   function goNext() {
     if (blocked) {
       setNotice(step === 'pao' ? 'Escolha um pão para continuar.' : 'Escolha o tipo de carne para continuar.')
@@ -114,9 +146,9 @@ export default function BuilderPage() {
             flag={config.flag}
             label={description}
             griddleOn={step === 'carne' || step === 'queijo'}
-            wrapped={step === 'final' && previewWrap}
+            wrapped={!!closing || (step === 'final' && previewWrap)}
             wrapStyle={config.wrap}
-            onToggleWrap={step === 'final' ? () => setPreviewWrap((on) => !on) : undefined}
+            onToggleWrap={step === 'final' && !closing ? () => setPreviewWrap((on) => !on) : undefined}
           />
           {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
         </div>
@@ -179,7 +211,7 @@ export default function BuilderPage() {
         <StepPanel step={step} config={config} dispatch={dispatch} notify={setNotice} />
       </section>
 
-      <div className="builder-bar">
+      <div className={next ? 'builder-bar' : 'builder-bar is-last'}>
         <div className="bar-total">
           <small>Total</small>
           <PriceTicker cents={prices.total} className="bar-price" />
@@ -205,6 +237,16 @@ export default function BuilderPage() {
             </button>
           )}
         </div>
+        {!next && (
+          <div className="bar-add">
+            <button type="button" className="btn" disabled={!!closing} onClick={() => add('finalizar')}>
+              Adicionar e finalizar
+            </button>
+            <button type="button" className="btn ghost" disabled={!!closing} onClick={() => add('continuar')}>
+              Adicionar e continuar pedindo
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
