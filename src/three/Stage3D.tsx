@@ -24,6 +24,7 @@ export type Stage3DProps = {
   wrapped?: boolean
   wrapStyle?: WrapId
   exploded?: boolean
+  hold?: boolean // tela de carregamento aberta: a montagem espera
   onToggleExplode?: () => void
   onFail: () => void
   onReady?: () => void
@@ -98,15 +99,16 @@ type SceneProps = {
   wrapped: boolean
   wrapStyle: WrapId
   exploded: boolean
+  hold: boolean
   view: ViewState
   labels: RefObject<Map<string, HTMLElement>>
   onPlaced: (placed: Placed[]) => void
   onTap?: () => void
 }
 
-function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, exploded, view, labels, onPlaced, onTap }: SceneProps) {
+function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, exploded, hold, view, labels, onPlaced, onTap }: SceneProps) {
   const activity = useActivity()
-  const cooking = useCooking(layers, griddleOn && !reduced)
+  const cooking = useCooking(layers, griddleOn && !reduced, hold)
 
   // Carnes ainda na chapa (e o queijo delas) ficam fora da pilha até irem para o pão.
   const pattyIds = new Set(layers.filter((layer) => layer.kind === 'patty').map((layer) => layer.id))
@@ -150,7 +152,7 @@ function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, explod
           onPointerOver={() => (document.body.style.cursor = 'pointer')}
           onPointerOut={() => (document.body.style.cursor = '')}
         >
-          <Stack layers={stackLayers} exploded={exploded} transfers={cooking.transfers} view={view} instant={reduced} />
+          <Stack layers={stackLayers} exploded={exploded} hold={hold} transfers={cooking.transfers} view={view} instant={reduced} />
         </group>
         <Wrap wrapped={wrapped && !exploded} style={wrapStyle} height={closedHeight} view={view} instant={reduced} />
       </Turntable>
@@ -168,6 +170,7 @@ export default function Stage3D({
   wrapped = false,
   wrapStyle = 'kraft',
   exploded = false,
+  hold = false,
   onToggleExplode,
   onFail,
   onReady,
@@ -235,6 +238,7 @@ export default function Stage3D({
               wrapped={wrapped}
               wrapStyle={wrapStyle}
               exploded={exploded}
+              hold={hold}
               view={view}
               labels={labels}
               onPlaced={setPlaced}

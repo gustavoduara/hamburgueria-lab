@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Router, Switch } from 'wouter'
 import Layout from './components/Layout'
 import PageFallback from './components/PageFallback'
+import { LoadingHold } from './components/LoadingScreen'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import { hashHrefs, useCleanHashLocation } from './lib/hashLocation'
@@ -20,7 +21,14 @@ export default function App() {
   return (
     <Router hook={useCleanHashLocation} hrefs={hashHrefs}>
       <Layout>
-        <Suspense fallback={<PageFallback />}>
+        <Suspense
+          fallback={
+            <>
+              <PageFallback />
+              <LoadingHold />
+            </>
+          }
+        >
           <Switch>
             <Route path="/" component={HomePage} />
             <Route path="/montar/:base?" component={BuilderPage} />

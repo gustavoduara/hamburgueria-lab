@@ -8,6 +8,8 @@ import { findReadyBurger } from '../data/readyBurgers'
 import { money } from '../lib/money'
 import { addBurger } from '../state/bag'
 import { showToast } from '../state/toast'
+import { loadingThen } from '../state/loader'
+import { waitForStage } from '../stage/stageClock'
 import BurgerStage from '../stage/BurgerStage'
 import { Stepper } from './builder/parts'
 import NotFoundPage from './NotFoundPage'
@@ -18,6 +20,7 @@ export default function BurgerPage() {
   const { id } = useParams<{ id: string }>()
   const burger = findReadyBurger(id)
   const [quantity, setQuantity] = useState(1)
+  const [busy, setBusy] = useState(false)
   // trocar a chave recomeça a montagem do zero
   const [replay, setReplay] = useState(0)
   const layers = useMemo(() => (burger ? layersOf(burger.config, { withTop: true }) : []), [burger])
@@ -67,10 +70,17 @@ export default function BurgerPage() {
               <button
                 type="button"
                 className="btn"
-                onClick={() => {
-                  addBurger(burger.config, quantity, burger.id)
-                  showToast(`${burger.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
-                  setQuantity(1)
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true)
+                  // se ainda tem ingrediente caindo, a tela espera a montagem terminar
+                  await waitForStage()
+                  await loadingThen('Colocando na sacola...', 700, () => {
+                    addBurger(burger.config, quantity, burger.id)
+                    showToast(`${burger.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
+                    setQuantity(1)
+                  })
+                  setBusy(false)
                 }}
               >
                 Adicionar · {money(price * quantity)}

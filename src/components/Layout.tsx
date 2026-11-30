@@ -4,6 +4,8 @@ import { Logo } from '../brand/Logo'
 import Icon, { type IconName } from './Icon'
 import { countOf, useBag } from '../state/bag'
 import { useToast } from '../state/toast'
+import { startLoading } from '../state/loader'
+import LoadingScreen from './LoadingScreen'
 
 type NavLink = { href: string; label: string; short: string; icon: IconName }
 
@@ -18,6 +20,17 @@ const bagLink: NavLink = { href: '/sacola', label: 'Sacola', short: 'Sacola', ic
 // A barra de baixo do celular segue a ordem de um app de entrega.
 const tabLinks = [mainLinks[0], mainLinks[1], bagLink, mainLinks[2]]
 
+// Texto da tela de carregamento conforme a página que está abrindo.
+function loadingLabel(location: string) {
+  if (location.startsWith('/montar')) return 'Acendendo a chapa...'
+  if (location.startsWith('/burger/')) return 'Abrindo o burger...'
+  if (location.startsWith('/produto/')) return 'Abrindo o produto...'
+  if (location === '/sacola') return 'Abrindo a sacola...'
+  if (location === '/finalizar') return 'Preparando a finalização...'
+  if (location === '/pedido') return 'Confirmando o pedido...'
+  return 'Carregando...'
+}
+
 function isActive(location: string, href: string) {
   return href === '/' ? location === '/' : location === href || location.startsWith(`${href}/`)
 }
@@ -29,15 +42,25 @@ export default function Layout({ children }: { children: ReactNode }) {
   const toast = useToast()
   const current = (href: string) => (isActive(location, href) ? 'page' : undefined)
 
-  // Página nova começa do topo, como num site comum.
+  // Página nova começa do topo e passa pela tela de carregamento. A primeira abertura
+  // também passa, menos na inicial, que já vem pronta com o site.
+  const previous = useRef<string | null>(null)
   useEffect(() => {
+    const from = previous.current
+    previous.current = location
     window.scrollTo({ top: 0, behavior: 'instant' })
+    if (from === location) return
+    // só limpou o endereço do montador (/montar/burger -> /montar): é a mesma página
+    if (from?.startsWith('/montar/') && location === '/montar') return
+    if (from === null && location === '/') return
+    startLoading(loadingLabel(location), 450)
   }, [location])
   // No montador a barra de atalhos e o rodapé saem para sobrar espaço para o burger.
   const focused = isActive(location, '/montar')
 
   return (
     <div className={focused ? 'app app--focus' : 'app'}>
+      <LoadingScreen />
       {/* Um link comum mudaria a rota (#), então o atalho só leva o foco ao conteúdo. */}
       <a
         className="skip-link"

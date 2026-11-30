@@ -5,6 +5,7 @@ import { neighborhoods, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
 import { clearBag, itemName, subtotalOf, unitPrice, useBag } from '../state/bag'
 import { placeOrder, type Order } from '../state/order'
+import { loadingThen } from '../state/loader'
 import '../styles/bag.css'
 
 // Finalização simulada: não pede cartão, telefone nem endereço, e nada é enviado.
@@ -15,6 +16,7 @@ export default function CheckoutPage() {
   const [areaId, setAreaId] = useState(neighborhoods[0].id)
   const [payment, setPayment] = useState<Order['payment']>('pix')
   const [name, setName] = useState('')
+  const [sending, setSending] = useState(false)
   const area = neighborhoods.find((item) => item.id === areaId)!
   const subtotal = subtotalOf(items)
   const fee = mode === 'entrega' ? area.fee : 0
@@ -33,9 +35,14 @@ export default function CheckoutPage() {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    placeOrder(items, { mode, area, payment, name }, restaurant.pickupTime)
-    clearBag()
-    navigate('/pedido')
+    if (sending) return
+    setSending(true)
+    // a tela de carregamento cobre o "envio" e segue aberta até a confirmação chegar
+    loadingThen('Enviando o pedido...', 1100, () => {
+      placeOrder(items, { mode, area, payment, name }, restaurant.pickupTime)
+      clearBag()
+      navigate('/pedido')
+    })
   }
 
   return (
@@ -137,7 +144,7 @@ export default function CheckoutPage() {
               <dd>{money(subtotal + fee)}</dd>
             </div>
           </dl>
-          <button type="submit" form="finalizar" className="btn block">
+          <button type="submit" form="finalizar" className="btn block" disabled={sending}>
             Enviar pedido simulado
           </button>
         </aside>

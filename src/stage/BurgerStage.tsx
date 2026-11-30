@@ -1,4 +1,5 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { holdLoading, useLoaderVisible } from '../state/loader'
 import Icon from '../components/Icon'
 import type { Layer } from '../burger/layers'
 import type { WrapId } from '../data/ingredients'
@@ -54,6 +55,14 @@ export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, w
   }
   const toggle = () => setExploded((value) => !value)
 
+  // A tela de carregamento espera o 3D desenhar o primeiro quadro; e o 3D só começa a
+  // montar depois que ela some, para nenhum ingrediente cair escondido atrás dela.
+  const loading = useLoaderVisible()
+  useEffect(() => {
+    if (ready || failed || !supported) return
+    return holdLoading()
+  }, [ready, failed, supported])
+
   const art = <BurgerArt layers={layers} flag={flag} className="stage-art" title={label} />
 
   if (!supported || failed) {
@@ -95,6 +104,7 @@ export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, w
             wrapped={wrapped}
             wrapStyle={wrapStyle}
             exploded={exploded}
+            hold={loading}
             onToggleExplode={toggle}
             onFail={() => setFailed(true)}
             onReady={() => setReady(true)}

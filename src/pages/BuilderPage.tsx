@@ -6,6 +6,8 @@ import { builderReducer } from '../burger/builderReducer'
 import { emptyBurger, missingSteps, sanitizeBurger, type BurgerConfig } from '../burger/config'
 import { addBurger } from '../state/bag'
 import { showToast } from '../state/toast'
+import { loadingThen } from '../state/loader'
+import { waitForStage } from '../stage/stageClock'
 import { WRAP_SECONDS } from '../stage/timing'
 import { supportsWebGL } from '../stage/webgl'
 import { prefersReducedMotion } from '../lib/motionPreference'
@@ -109,20 +111,29 @@ export default function BuilderPage() {
     setClosing(then)
   }
 
-  // Espera o embrulho terminar antes de colocar na sacola e sair da página.
+  // Espera o embrulho (e qualquer ingrediente ainda caindo) antes de abrir a tela de
+  // carregamento, colocar na sacola e sair da página.
   useEffect(() => {
     if (!closing) return
-    const wait = supportsWebGL() && !prefersReducedMotion() ? WRAP_SECONDS * 1000 + 450 : 250
-    const timer = setTimeout(() => {
-      addBurger(config, 1, base)
-      removeKey('session', DRAFT_KEY)
-      if (closing === 'finalizar') navigate('/finalizar')
-      else {
-        navigate('/')
-        showToast('Burger na sacola!', { href: '/sacola', label: 'Ver sacola' })
-      }
-    }, wait)
-    return () => clearTimeout(timer)
+    let cancelled = false
+    const wrap = supportsWebGL() && !prefersReducedMotion() ? WRAP_SECONDS * 1000 + 350 : 150
+    const timer = setTimeout(async () => {
+      await waitForStage()
+      if (cancelled) return
+      loadingThen('Colocando na sacola...', 800, () => {
+        addBurger(config, 1, base)
+        removeKey('session', DRAFT_KEY)
+        if (closing === 'finalizar') navigate('/finalizar')
+        else {
+          navigate('/')
+          showToast('Burger na sacola!', { href: '/sacola', label: 'Ver sacola' })
+        }
+      })
+    }, wrap)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   }, [closing]) // config e base não mudam enquanto embrulha: os botões ficam travados
 
   function goNext() {

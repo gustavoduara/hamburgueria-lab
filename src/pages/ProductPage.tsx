@@ -6,6 +6,7 @@ import { categoryNames, findProduct } from '../data/products'
 import { money } from '../lib/money'
 import { addProduct } from '../state/bag'
 import { showToast } from '../state/toast'
+import { loadingThen } from '../state/loader'
 import { Stepper } from './builder/parts'
 import NotFoundPage from './NotFoundPage'
 import '../styles/product.css'
@@ -16,6 +17,7 @@ export default function ProductPage() {
   const product = findProduct(id)
   const [choiceId, setChoiceId] = useState(product?.option.choices[0].id)
   const [quantity, setQuantity] = useState(1)
+  const [busy, setBusy] = useState(false)
   if (!product) return <NotFoundPage />
 
   const choice = product.option.choices.find((item) => item.id === choiceId) ?? product.option.choices[0]
@@ -69,10 +71,15 @@ export default function ProductPage() {
             <button
               type="button"
               className="btn"
-              onClick={() => {
-                addProduct(product.id, choice.id, quantity)
-                showToast(`${product.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
-                setQuantity(1)
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                await loadingThen('Colocando na sacola...', 650, () => {
+                  addProduct(product.id, choice.id, quantity)
+                  showToast(`${product.name} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
+                  setQuantity(1)
+                })
+                setBusy(false)
               }}
             >
               Adicionar · {money(choice.price * quantity)}

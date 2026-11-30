@@ -17,13 +17,15 @@ export type Cooking = {
 // Decide o caminho de cada carne. Nas etapas de carne e queijo do montador, toda carne nova
 // cai primeiro na chapa; ao seguir para as saladas, todas vão para o pão. Fora disso
 // (burgers prontos, menos movimento), a carne já entra pronta.
-export function useCooking(layers: Layer[], griddleOn: boolean): Cooking {
+export function useCooking(layers: Layer[], griddleOn: boolean, hold = false): Cooking {
   const state = useRef<Cooking>({ onGriddle: new Map(), served: new Set(), transfers: new Map(), total: 0 })
   const [, refresh] = useReducer((value: number) => value + 1, 0)
   const ids = layers.filter((layer) => layer.kind === 'patty').map((layer) => layer.id)
-  const key = `${ids.join(',')}|${griddleOn}`
+  const key = `${ids.join(',')}|${griddleOn}|${hold}`
 
   useLayoutEffect(() => {
+    // com a tela de carregamento aberta nada vai para a chapa: espera ela sumir
+    if (hold) return
     const s = state.current
     const t = now()
     let changed = false

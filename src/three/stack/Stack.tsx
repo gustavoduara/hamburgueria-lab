@@ -9,6 +9,7 @@ import Ingredient from '../ingredients/Ingredient'
 import { SAUCE_TOTAL } from '../ingredients/Sauce'
 import { clamp, easeInOutCubic, easeOutBack, now } from '../time'
 import type { ViewState } from '../view'
+import { markStageBusy } from '../../stage/stageClock'
 import { layoutStack } from './layout'
 import { dropFrom, rest, retarget, sample, squash, type Impact, type Motion } from './motion'
 
@@ -144,13 +145,14 @@ function ExitingItem({ exit }: { exit: Exit }) {
 type Props = {
   layers: Layer[]
   exploded: boolean
+  hold: boolean
   transfers: Map<string, Transfer>
   view: ViewState
   instant: boolean
 }
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
-export default function Stack({ layers, exploded, transfers, view, instant }: Props) {
+export default function Stack({ layers, exploded, hold, transfers, view, instant }: Props) {
   const memory = useRef({
     entries: new Map<string, Entry>(),
     known: new Map<string, { layer: Layer; base: number; top: boolean; order: number }>(),
@@ -164,9 +166,11 @@ export default function Stack({ layers, exploded, transfers, view, instant }: Pr
   const [, refresh] = useReducer((value: number) => value + 1, 0)
   const m = memory.current
   const t = now()
+  // Primeira montagem com a tela de carregamento aberta: espera, para ninguém cair escondido.
+  const waiting = hold && m.entries.size === 0 && m.known.size === 0
 
   // posição de cada camada (empilhada ou separada) e ordem das fatias de queijo
-  const { placed } = layoutStack(layers, exploded)
+  const { placed } = layoutStack(waiting ? [] : layers, exploded)
   if (m.exploded !== exploded) {
     m.exploded = exploded
     m.explodeChangedAt = t
@@ -198,6 +202,8 @@ export default function Stack({ layers, exploded, transfers, view, instant }: Pr
     m.entries.set(layer.id, { kind, at })
   })
 
+  if (arrivals) markStageBusy(arrivals * STAGGER + FALL_TIME + 0.6)
+
   m.known = new Map(placed.map(({ layer, base, order }, i) => [layer.id, { layer, base, order, top: i === placed.length - 1 }]))
 
   // limpa as saídas que já terminaram
@@ -221,6 +227,7 @@ export default function Stack({ layers, exploded, transfers, view, instant }: Pr
         lastPour.current = start + SAUCE_TOTAL
         pours.current.set(id, start)
         view.pouringUntil = Math.max(view.pouringUntil, lastPour.current)
+        markStageBusy(lastPour.current - now())
       }
       return start
     },

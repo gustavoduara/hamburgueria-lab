@@ -199,6 +199,83 @@
   box-shadow: 0 0 0 2px var(--ink);
 }
 
+/* ----- tela de carregamento ----- */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: var(--halftone), var(--paper);
+  animation: loading-in 0.18s ease-out;
+}
+
+.loading-screen.is-closing {
+  opacity: 0;
+  transition: opacity 0.16s ease-in;
+}
+
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.loading-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 164px;
+  height: 164px;
+}
+
+.loading-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.loading-track {
+  fill: none;
+  stroke: var(--paper-deep);
+  stroke-width: 10;
+}
+
+.loading-arc {
+  fill: none;
+  stroke: var(--ketchup);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.loading-ring > svg:last-child {
+  animation: loading-bob 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes loading-bob {
+  to {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+}
+
+.loading-label {
+  margin-top: 6px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.loading-percent {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ----- aviso curto ----- */
 .toast-area {
   position: fixed;
