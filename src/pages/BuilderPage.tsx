@@ -90,7 +90,12 @@ export default function BuilderPage() {
     <div className="builder wrap">
       <section className="builder-stage" aria-label="Prévia do seu hambúrguer">
         <div className="stage-frame">
-          <BurgerStage layers={layers} flag={config.flag} label={description} />
+          <BurgerStage
+            layers={layers}
+            flag={config.flag}
+            label={description}
+            griddleOn={step === 'carne' || step === 'queijo'}
+          />
           {!layers.length && <p className="stage-empty">Escolha um pão para começar a empilhar</p>}
         </div>
       </section>

@@ -14,18 +14,18 @@ export default function Kitchen({ shadows }: { shadows: boolean }) {
   return (
     <group>
       {/* bancada */}
-      <mesh position={[0, -0.3, 0.2]} receiveShadow={shadows}>
-        <boxGeometry args={[16, 0.6, 7.2]} />
+      <mesh position={[2, -0.3, 0.2]} receiveShadow={shadows}>
+        <boxGeometry args={[30, 0.6, 7.2]} />
         <meshStandardMaterial map={counterTexture()} roughness={0.78} />
       </mesh>
 
       {/* parede */}
-      <mesh position={[0, 4.4, WALL_Z]}>
-        <planeGeometry args={[18, 9]} />
+      <mesh position={[2, 4.4, WALL_Z]}>
+        <planeGeometry args={[36, 9]} />
         <meshStandardMaterial map={tileTexture()} roughness={0.42} />
       </mesh>
-      <mesh position={[0, 1.2, WALL_Z + 0.01]}>
-        <planeGeometry args={[18, 2.6]} />
+      <mesh position={[2, 1.2, WALL_Z + 0.01]}>
+        <planeGeometry args={[36, 2.6]} />
         <meshBasicMaterial map={wallShadeTexture()} transparent depthWrite={false} />
       </mesh>
 

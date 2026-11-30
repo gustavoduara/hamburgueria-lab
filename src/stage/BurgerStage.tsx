@@ -28,11 +28,12 @@ type Props = {
   layers: Layer[]
   label: string
   flag?: boolean
+  griddleOn?: boolean
 }
 
 // Palco do hambúrguer: 3D quando o aparelho permite; senão, a ilustração com o mesmo
 // burger, e o pedido continua funcionando normalmente.
-export default function BurgerStage({ layers, label, flag }: Props) {
+export default function BurgerStage({ layers, label, flag, griddleOn }: Props) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [ready, setReady] = useState(false)
@@ -72,7 +73,13 @@ export default function BurgerStage({ layers, label, flag }: Props) {
       {!ready && <div className="stage-fallback is-loading">{art}</div>}
       <StageBoundary key={attempt} onError={() => setFailed(true)}>
         <Suspense fallback={null}>
-          <LazyStage layers={layers} label={label} onFail={() => setFailed(true)} onReady={() => setReady(true)} />
+          <LazyStage
+            layers={layers}
+            label={label}
+            griddleOn={griddleOn}
+            onFail={() => setFailed(true)}
+            onReady={() => setReady(true)}
+          />
         </Suspense>
       </StageBoundary>
     </>

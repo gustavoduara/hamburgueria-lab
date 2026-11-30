@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Group } from 'three'
 import { useActivity } from '../activity'
-import { clamp } from '../time'
+import { clamp, now } from '../time'
 import type { ViewState } from '../view'
 
 const SPEED = 0.011 // radianos por pixel arrastado
@@ -64,8 +64,14 @@ export default function Turntable({ view, children }: { view: ViewState; childre
     }
   }, [gl, activity, view])
 
-  useFrame((_, delta) => {
+  const last = useRef(now())
+
+  useFrame(() => {
+    const t = now()
+    const delta = t - last.current
+    last.current = t
     // Conta exata do embalo que freia: dá o mesmo giro com 60 ou com 5 quadros por segundo.
+    // O tempo vem do relógio próprio, porque o do react-three-fiber zera a cada pausa.
     if (!view.dragging && Math.abs(view.velocity) > 0.002) {
       const decay = Math.exp(-FRICTION * delta)
       view.yaw += (view.velocity / FRICTION) * (1 - decay)

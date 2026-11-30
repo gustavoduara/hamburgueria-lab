@@ -12,7 +12,13 @@ import { grillMarksTexture, meatBumpTexture, meatSideTexture, meatTexture } from
 export const PATTY_H = LAYER_HEIGHT.patty
 
 // Controle opcional para a chapa animar o cozimento quadro a quadro.
-export type PattyControl = { cook: number; marksTop: number; marksBottom: number }
+export type PattyControl = {
+  cookTop: number
+  cookBottom: number
+  cookSide: number
+  marksTop: number
+  marksBottom: number
+}
 
 const raw: Record<MeatId, string> = {
   blend: '#b4473d',
@@ -124,7 +130,9 @@ export function Patty({ variant, control }: { variant: string; control?: PattyCo
 
   useFrame(() => {
     if (!control) return
-    for (const part of [materials.top, materials.bottom, materials.side]) part.uniforms.uCook.value = control.cook
+    materials.top.uniforms.uCook.value = control.cookTop
+    materials.bottom.uniforms.uCook.value = control.cookBottom
+    materials.side.uniforms.uCook.value = control.cookSide
     materials.top.uniforms.uMarks.value = hasMarks(type) ? control.marksTop : 0
     materials.bottom.uniforms.uMarks.value = hasMarks(type) ? control.marksBottom : 0
   })

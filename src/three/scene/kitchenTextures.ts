@@ -57,7 +57,7 @@ function drawPlanks(ctx: CanvasRenderingContext2D, w: number, h: number, tones: 
 
 export const counterTexture = () =>
   makeTexture('bancada', 512, 512, (ctx, w, h) => drawPlanks(ctx, w, h, ['#b8814b', '#a9733f', '#c08a52', '#ae7944', '#b5824d'], 7), {
-    repeat: [3, 1.5],
+    repeat: [6, 1.5],
   })
 
 export const boardTexture = () =>
@@ -100,7 +100,7 @@ export const tileTexture = () =>
         }
       }
     },
-    { repeat: [4, 2.4] },
+    { repeat: [8, 2.4] },
   )
 
 // Sombra suave perto da bancada, como a parede escurecendo onde a luz chega menos.
