@@ -1,6 +1,7 @@
 import type { Layer } from '../../burger/layers'
 import { useDetail } from '../quality'
 import { BunBottom, BunTop } from './Buns'
+import { Cheese } from './Cheese'
 import { Patty } from './Patty'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
@@ -15,8 +16,14 @@ function Placeholder({ layer }: { layer: Layer }) {
   )
 }
 
+type Props = {
+  layer: Layer
+  meltFrom?: number | null // queijo: quando começa a derreter (null = já derretido)
+  order?: number // queijo: posição entre as fatias da mesma carne
+}
+
 // Escolhe a forma 3D de cada camada. A origem de cada peça é a base da camada.
-export default function Ingredient({ layer }: { layer: Layer }) {
+export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props) {
   switch (layer.kind) {
     case 'bun-top':
       return <BunTop variant={layer.variant} />
@@ -24,6 +31,8 @@ export default function Ingredient({ layer }: { layer: Layer }) {
       return <BunBottom variant={layer.variant} />
     case 'patty':
       return <Patty variant={layer.variant} />
+    case 'cheese':
+      return <Cheese variant={layer.variant} order={order} meltFrom={meltFrom} />
     default:
       return <Placeholder layer={layer} />
   }

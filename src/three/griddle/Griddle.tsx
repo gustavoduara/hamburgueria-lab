@@ -1,9 +1,11 @@
 import { useMemo, useRef } from 'react'
+import { LAYER_HEIGHT } from '../../burger/layers'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, type Group, type Points } from 'three'
 import type { Layer } from '../../burger/layers'
 import { seededRandom } from '../../lib/random'
 import { useActivity } from '../activity'
+import { Cheese } from '../ingredients/Cheese'
 import { PATTY_H, Patty, type PattyControl } from '../ingredients/Patty'
 import { useDetail } from '../quality'
 import { now } from '../time'
@@ -176,13 +178,60 @@ function Smoke({ patties, total }: { patties: GriddlePatty[]; total: number }) {
   )
 }
 
-export default function Griddle({ patties, total }: { patties: GriddlePatty[]; total: number }) {
+const CHEESE_DROP = 0.35
+
+// Queijo na chapa: espera a carne virar, cai por cima dela e derrete.
+function GriddleCheese({ layer, patty, order, total, seenAt }: { layer: Layer; patty: GriddlePatty; order: number; total: number; seenAt: number }) {
+  const group = useRef<Group>(null)
+  const activity = useActivity()
+  const dropAt = Math.max(seenAt, patty.start + FLIP_START + FLIP + 0.1)
+  const [x, z] = slotFor(pattyIndex(patty.layer.id), total)
+  const rest = GRIDDLE_TOP + PATTY_H + order * LAYER_HEIGHT.cheese
+
+  useFrame(() => {
+    const node = group.current
+    if (!node) return
+    const t = now() - dropAt
+    if (t < 0) {
+      node.visible = false
+      activity.wake(0.3)
+      return
+    }
+    node.visible = true
+    const fall = Math.min(1, t / CHEESE_DROP)
+    node.position.set(x, rest + 0.9 * (1 - fall * fall), z)
+    if (t < CHEESE_DROP) activity.wake(0.3)
+  })
+
+  return (
+    <group ref={group} visible={false}>
+      <Cheese variant={layer.variant} order={order} meltFrom={dropAt + CHEESE_DROP} />
+    </group>
+  )
+}
+
+type Props = { patties: GriddlePatty[]; cheeses: Layer[]; total: number }
+
+export default function Griddle({ patties, cheeses, total }: Props) {
+  // quando cada fatia apareceu: as novas caem agora, as antigas continuam onde estavam
+  const seen = useRef(new Map<string, number>())
+  const t = now()
+  for (const cheese of cheeses) if (!seen.current.has(cheese.id)) seen.current.set(cheese.id, t)
+  for (const id of [...seen.current.keys()]) if (!cheeses.some((cheese) => cheese.id === id)) seen.current.delete(id)
+
   return (
     <group position={GRIDDLE_POS}>
       <Plate />
       {patties.map((patty) => (
         <CookingPatty key={patty.layer.id} patty={patty} total={total} />
       ))}
+      {patties.flatMap((patty) =>
+        cheeses
+          .filter((cheese) => cheese.patty === pattyIndex(patty.layer.id))
+          .map((cheese, order) => (
+            <GriddleCheese key={cheese.id} layer={cheese} patty={patty} order={order} total={total} seenAt={seen.current.get(cheese.id) ?? t} />
+          )),
+      )}
       <Spatula patties={patties} total={total} />
       <Smoke patties={patties} total={total} />
     </group>

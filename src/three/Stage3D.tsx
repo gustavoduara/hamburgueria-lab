@@ -76,6 +76,7 @@ function Scene({ layers, shadows, reduced, griddleOn }: SceneProps) {
   const onGriddle = layers
     .filter((layer) => layer.kind === 'patty' && cooking.onGriddle.has(layer.id))
     .map((layer) => ({ layer, start: cooking.onGriddle.get(layer.id)! }))
+  const griddleCheeses = layers.filter((layer) => layer.kind === 'cheese' && cooking.onGriddle.has(`patty-${layer.patty}`))
   const height = stackHeight(stackLayers)
 
   // qualquer mudança no burger acorda a cena para mostrar a novidade
@@ -86,9 +87,9 @@ function Scene({ layers, shadows, reduced, griddleOn }: SceneProps) {
       <Lights shadows={shadows} />
       <Kitchen shadows={shadows} />
       <Turntable view={view}>
-        <Stack layers={stackLayers} transfers={cooking.transfers} view={view} />
+        <Stack layers={stackLayers} transfers={cooking.transfers} view={view} instant={reduced} />
       </Turntable>
-      <Griddle patties={onGriddle} total={cooking.total} />
+      <Griddle patties={onGriddle} cheeses={griddleCheeses} total={cooking.total} />
       <CameraRig height={height} focus={onGriddle.length ? 'griddle' : 'stack'} view={view} reduced={reduced} />
     </>
   )

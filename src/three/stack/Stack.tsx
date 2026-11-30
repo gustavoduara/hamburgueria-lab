@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Vector3, type Group } from 'three'
 import type { Layer } from '../../burger/layers'
@@ -13,12 +13,15 @@ const TRANSFER_TIME = 0.95
 const UP = new Vector3(0, 1, 0)
 const local = new Vector3()
 
-type ItemProps = { layer: Layer; base: number; transfer?: Transfer; view: ViewState }
+type ItemProps = { layer: Layer; base: number; transfer?: Transfer; view: ViewState; order: number; instant: boolean }
 
 // Uma camada da pilha. Se veio da chapa, faz o arco até o pão antes de assentar.
-function StackItem({ layer, base, transfer, view }: ItemProps) {
+function StackItem({ layer, base, transfer, view, order, instant }: ItemProps) {
   const group = useRef<Group>(null)
   const activity = useActivity()
+  // o queijo derrete a partir de quando entra na pilha; vindo da chapa, já chega derretido
+  const arrived = useMemo(() => now(), [])
+  const meltFrom = transfer || instant ? null : arrived
 
   useFrame(() => {
     const node = group.current
@@ -41,23 +44,29 @@ function StackItem({ layer, base, transfer, view }: ItemProps) {
 
   return (
     <group ref={group} position-y={base}>
-      <Ingredient layer={layer} />
+      <Ingredient layer={layer} meltFrom={meltFrom} order={order} />
     </group>
   )
 }
 
-type Props = { layers: Layer[]; transfers: Map<string, Transfer>; view: ViewState }
+type Props = { layers: Layer[]; transfers: Map<string, Transfer>; view: ViewState; instant: boolean }
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
-export default function Stack({ layers, transfers, view }: Props) {
+export default function Stack({ layers, transfers, view, instant }: Props) {
   let y = BOARD_TOP
   const pattyBase = new Map<number, number>()
+  const cheeseCount = new Map<number, number>()
   return (
     <group>
       {layers.map((layer) => {
         const base = y
         y += layer.height
         let transfer: Transfer | undefined
+        let order = 0
+        if (layer.kind === 'cheese') {
+          order = cheeseCount.get(layer.patty ?? 0) ?? 0
+          cheeseCount.set(layer.patty ?? 0, order + 1)
+        }
         if (layer.kind === 'patty') {
           pattyBase.set(layer.patty ?? 0, base)
           transfer = transfers.get(layer.id)
@@ -69,7 +78,9 @@ export default function Stack({ layers, transfers, view }: Props) {
             transfer = { start: carried.start, from: carried.from.clone().setY(carried.from.y + base - below) }
           }
         }
-        return <StackItem key={layer.id} layer={layer} base={base} transfer={transfer} view={view} />
+        return (
+          <StackItem key={layer.id} layer={layer} base={base} transfer={transfer} view={view} order={order} instant={instant} />
+        )
       })}
     </group>
   )
