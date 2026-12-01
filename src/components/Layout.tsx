@@ -6,6 +6,12 @@ import { countOf, useBag } from '../state/bag'
 import { useToast } from '../state/toast'
 import { startLoading } from '../state/loader'
 import LoadingScreen from './LoadingScreen'
+import FpsMeter from './FpsMeter'
+import { hasFlag } from '../lib/flags'
+import { preloadStage } from '../stage/loadStage'
+import { chooseMode, reviveAnimations, useQuality } from '../stage/quality'
+
+const showFps = hasFlag('fps')
 
 type NavLink = { href: string; label: string; short: string; icon: IconName }
 
@@ -40,6 +46,22 @@ export default function Layout({ children }: { children: ReactNode }) {
   const main = useRef<HTMLElement>(null)
   const count = countOf(useBag())
   const toast = useToast()
+  const quality = useQuality()
+
+  // Encostou num link do montador ou de um burger: já começa a baixar o 3D.
+  // Antes disso a biblioteca 3D não é baixada, e a página inicial fica leve.
+  useEffect(() => {
+    const intent = (event: Event) => {
+      const link = (event.target as Element | null)?.closest?.('a[href^="#/montar"], a[href^="#/burger/"]')
+      if (link) preloadStage()
+    }
+    document.addEventListener('pointerover', intent, { passive: true })
+    document.addEventListener('touchstart', intent, { passive: true })
+    return () => {
+      document.removeEventListener('pointerover', intent)
+      document.removeEventListener('touchstart', intent)
+    }
+  }, [])
   const current = (href: string) => (isActive(location, href) ? 'page' : undefined)
 
   // Página nova começa do topo e passa pela tela de carregamento. A primeira abertura
@@ -61,6 +83,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className={focused ? 'app app--focus' : 'app'}>
       <LoadingScreen />
+      {showFps && <FpsMeter />}
       {/* Um link comum mudaria a rota (#), então o atalho só leva o foco ao conteúdo. */}
       <a
         className="skip-link"
@@ -108,6 +131,22 @@ export default function Layout({ children }: { children: ReactNode }) {
             A Empilha é uma hamburgueria fictícia, criada como projeto de portfólio. Cardápio,
             preços e endereço são inventados, e nenhum pedido é enviado ou cobrado.
           </p>
+          <div className="footer-tools">
+            <button
+              type="button"
+              className="footer-toggle"
+              aria-pressed={quality.mode === 'leve'}
+              onClick={() => chooseMode(quality.mode === 'leve' ? 'completo' : 'leve')}
+            >
+              Modo leve do 3D: <strong>{quality.mode === 'leve' ? 'ligado' : 'desligado'}</strong>
+              {quality.auto && <small> (automático)</small>}
+            </button>
+            {quality.still && (
+              <button type="button" className="footer-toggle" onClick={reviveAnimations}>
+                Religar animações do 3D
+              </button>
+            )}
+          </div>
         </div>
       </footer>
 

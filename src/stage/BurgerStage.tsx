@@ -1,18 +1,16 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { holdLoading, useLoaderVisible } from '../state/loader'
+import { chooseMode, reportSlow, reportVerySlow, reviveAnimations, useQuality } from './quality'
 import Icon from '../components/Icon'
 import type { Layer } from '../burger/layers'
 import type { WrapId } from '../data/ingredients'
 import BurgerArt from '../components/art/BurgerArt'
 import { supportsWebGL } from './webgl'
+import { loadStage } from './loadStage'
 import './stage.css'
 
 // O 3D (three.js + react-three-fiber) fica num arquivo à parte, baixado só aqui.
-const loadStage = () => import('../three/Stage3D')
 let LazyStage = lazy(loadStage)
-export const preloadStage = () => {
-  if (supportsWebGL()) loadStage().catch(() => {})
-}
 
 class StageBoundary extends Component<{ onError: () => void; children: ReactNode }, { broken: boolean }> {
   state = { broken: false }
@@ -58,6 +56,7 @@ export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, w
   // A tela de carregamento espera o 3D desenhar o primeiro quadro; e o 3D só começa a
   // montar depois que ela some, para nenhum ingrediente cair escondido atrás dela.
   const loading = useLoaderVisible()
+  const quality = useQuality()
   useEffect(() => {
     if (ready || failed || !supported) return
     return holdLoading()
@@ -105,25 +104,50 @@ export default function BurgerStage({ layers, label, flag, griddleOn, wrapped, w
             wrapStyle={wrapStyle}
             exploded={exploded}
             hold={loading}
+            mode={quality.mode}
+            still={quality.still}
+            onSlow={reportSlow}
+            onVerySlow={reportVerySlow}
             onToggleExplode={toggle}
             onFail={() => setFailed(true)}
             onReady={() => setReady(true)}
           />
         </Suspense>
       </StageBoundary>
+      {ready && (
+        <button
+          type="button"
+          className="stage-quality"
+          aria-pressed={quality.mode === 'leve'}
+          onClick={() => chooseMode(quality.mode === 'leve' ? 'completo' : 'leve')}
+          title="Modo leve: menos detalhes no 3D, para celulares mais simples"
+        >
+          <Icon name="flame" size={15} />
+          {quality.mode === 'leve' ? 'Leve' : 'Completo'}
+          {quality.auto && <span className="sr-only"> (escolhido automaticamente)</span>}
+        </button>
+      )}
+      {ready && quality.still && (
+        <p className="stage-still" role="status">
+          Animações pausadas porque o 3D ficou lento neste aparelho.
+          <button type="button" className="btn small mustard" onClick={reviveAnimations}>
+            Religar animações
+          </button>
+        </p>
+      )}
       {ready && layers.length > 1 && (
         <>
           <button type="button" className="stage-explode" aria-pressed={exploded} onClick={toggle}>
             <Icon name="layers" size={18} />
             {exploded ? 'Juntar' : 'Separar'}
           </button>
-          {!exploded && (
+          {!exploded && !quality.still && (
             <p className="stage-hint" aria-hidden="true">
               <Icon name="rotate" size={15} />
               Toque para separar · arraste para girar
             </p>
           )}
-          {onToggleWrap && !exploded && (
+          {onToggleWrap && !exploded && !quality.still && (
             <button type="button" className="stage-action" aria-pressed={!!wrapped} onClick={onToggleWrap}>
               {wrapped ? 'Desembrulhar' : 'Ver embrulhado'}
             </button>

@@ -146,13 +146,14 @@ type Props = {
   layers: Layer[]
   exploded: boolean
   hold: boolean
+  settled: boolean
   transfers: Map<string, Transfer>
   view: ViewState
   instant: boolean
 }
 
 // Empilha as camadas sobre a tábua, cada uma começando onde a de baixo termina.
-export default function Stack({ layers, exploded, hold, transfers, view, instant }: Props) {
+export default function Stack({ layers, exploded, hold, settled, transfers, view, instant }: Props) {
   const memory = useRef({
     entries: new Map<string, Entry>(),
     known: new Map<string, { layer: Layer; base: number; top: boolean; order: number }>(),
@@ -167,7 +168,9 @@ export default function Stack({ layers, exploded, hold, transfers, view, instant
   const m = memory.current
   const t = now()
   // Primeira montagem com a tela de carregamento aberta: espera, para ninguém cair escondido.
-  const waiting = hold && m.entries.size === 0 && m.known.size === 0
+  const waiting = hold && !settled && m.entries.size === 0 && m.known.size === 0
+  // cena recriada: o que já existia aparece no lugar, sem cair de novo
+  const firstPass = m.entries.size === 0 && m.known.size === 0
 
   // posição de cada camada (empilhada ou separada) e ordem das fatias de queijo
   const { placed } = layoutStack(waiting ? [] : layers, exploded)
@@ -196,7 +199,7 @@ export default function Stack({ layers, exploded, hold, transfers, view, instant
     const owner = layer.kind === 'cheese' ? `patty-${layer.patty}` : layer.id
     const fromGriddle = transfers.has(owner) && (transfers.get(owner)?.start ?? 0) > t - 0.5
     const covered = placed.slice(index + 1).some((other) => m.entries.has(other.layer.id))
-    let kind: EntryKind = instant ? 'instant' : fromGriddle ? 'transfer' : covered ? 'slide' : 'drop'
+    let kind: EntryKind = instant || (settled && firstPass) ? 'instant' : fromGriddle ? 'transfer' : covered ? 'slide' : 'drop'
     if (kind === 'drop' && layer.kind === 'sauce') kind = 'pour'
     const at = kind === 'slide' ? t + SETTLE_DELAY : kind === 'drop' || kind === 'pour' ? t + arrivals++ * STAGGER : t
     m.entries.set(layer.id, { kind, at })

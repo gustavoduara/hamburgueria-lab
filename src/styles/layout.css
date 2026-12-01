@@ -365,3 +365,43 @@
     display: none;
   }
 }
+
+/* ----- rodapé: modo leve ----- */
+.footer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-toggle {
+  padding: 8px 14px;
+  border: 1.5px solid #e7d9c6;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--paper);
+  font-size: 0.88rem;
+}
+
+.footer-toggle[aria-pressed='true'] {
+  border-color: var(--mustard);
+  color: var(--mustard);
+}
+
+.footer-toggle small {
+  color: #d9c9b6;
+}
+
+/* ----- contador opcional (?fps) ----- */
+.fps-meter {
+  position: fixed;
+  top: calc(var(--header-h) + 6px);
+  left: 6px;
+  z-index: 120;
+  max-width: calc(100% - 12px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(42 29 23 / 0.85);
+  color: #b8f27c;
+  font: 600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  pointer-events: none;
+}

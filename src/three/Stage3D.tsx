@@ -7,7 +7,9 @@ import { useReducedMotion } from '../lib/motionPreference'
 import { ActivityContext, ActivityWatcher, createActivity, useActivity } from './activity'
 import Griddle from './griddle/Griddle'
 import { useCooking } from './griddle/useCooking'
-import { DetailContext, FULL } from './quality'
+import { DetailContext, FULL, LIGHT } from './quality'
+import Perf from './Perf'
+import type { Mode } from '../stage/quality'
 import CameraRig, { FOV } from './scene/CameraRig'
 import Kitchen from './scene/Kitchen'
 import Lights from './scene/Lights'
@@ -25,6 +27,10 @@ export type Stage3DProps = {
   wrapStyle?: WrapId
   exploded?: boolean
   hold?: boolean // tela de carregamento aberta: a montagem espera
+  mode?: Mode
+  still?: boolean // aparelho muito lento: tudo aparece pronto, sem animação
+  onSlow?: () => void
+  onVerySlow?: () => void
   onToggleExplode?: () => void
   onFail: () => void
   onReady?: () => void
@@ -100,13 +106,30 @@ type SceneProps = {
   wrapStyle: WrapId
   exploded: boolean
   hold: boolean
+  settled: boolean // a cena foi recriada (troca de qualidade): o burger já aparece montado
+  reflections: boolean
   view: ViewState
   labels: RefObject<Map<string, HTMLElement>>
   onPlaced: (placed: Placed[]) => void
   onTap?: () => void
 }
 
-function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, exploded, hold, view, labels, onPlaced, onTap }: SceneProps) {
+function Scene({
+  layers,
+  shadows,
+  reduced,
+  griddleOn,
+  wrapped,
+  wrapStyle,
+  exploded,
+  hold,
+  settled,
+  reflections,
+  view,
+  labels,
+  onPlaced,
+  onTap,
+}: SceneProps) {
   const activity = useActivity()
   const cooking = useCooking(layers, griddleOn && !reduced, hold)
 
@@ -144,7 +167,7 @@ function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, explod
 
   return (
     <>
-      <Lights shadows={shadows} />
+      <Lights shadows={shadows} reflections={reflections} />
       <Kitchen shadows={shadows} />
       <Turntable view={view}>
         <group
@@ -152,7 +175,15 @@ function Scene({ layers, shadows, reduced, griddleOn, wrapped, wrapStyle, explod
           onPointerOver={() => (document.body.style.cursor = 'pointer')}
           onPointerOut={() => (document.body.style.cursor = '')}
         >
-          <Stack layers={stackLayers} exploded={exploded} hold={hold} transfers={cooking.transfers} view={view} instant={reduced} />
+          <Stack
+            layers={stackLayers}
+            exploded={exploded}
+            hold={hold}
+            settled={settled}
+            transfers={cooking.transfers}
+            view={view}
+            instant={reduced}
+          />
         </group>
         <Wrap wrapped={wrapped && !exploded} style={wrapStyle} height={closedHeight} view={view} instant={reduced} />
       </Turntable>
@@ -171,6 +202,10 @@ export default function Stage3D({
   wrapStyle = 'kraft',
   exploded = false,
   hold = false,
+  mode = 'completo',
+  still = false,
+  onSlow = () => {},
+  onVerySlow = () => {},
   onToggleExplode,
   onFail,
   onReady,
@@ -178,13 +213,18 @@ export default function Stage3D({
   const host = useRef<HTMLDivElement>(null)
   const inView = useInView(host)
   const pageVisible = usePageVisible()
-  const reduced = useReducedMotion()
+  // Menos movimento (preferência do sistema) ou aparelho muito lento: sem animações.
+  const reduced = useReducedMotion() || still
   const [awake, setAwake] = useState(true)
   const activity = useMemo(() => createActivity(setAwake), [])
   const view = useMemo(() => createView(reduced), [reduced])
   const labels = useRef(new Map<string, HTMLElement>())
   const [placed, setPlaced] = useState<Placed[]>([])
-  const shadows = true
+  const light = mode === 'leve'
+  const shadows = !light
+  // Trocar a qualidade recria a cena; daí em diante o burger aparece já montado.
+  const [generation, setGeneration] = useState({ mode, count: 0 })
+  if (generation.mode !== mode) setGeneration({ mode, count: generation.count + 1 })
 
   // Fora da tela: não desenha nada. Parado: só redesenha quando algo muda.
   const frameloop = !inView || !pageVisible ? 'never' : awake ? 'always' : 'demand'
@@ -213,11 +253,12 @@ export default function Stage3D({
       data-frameloop={frameloop}
     >
       <Canvas
+        key={mode}
         frameloop={frameloop}
-        dpr={[1, 1.75]}
+        dpr={light ? [1, 1.25] : [1, 1.75]}
         shadows={shadows ? 'percentage' : false}
         camera={{ fov: FOV, near: 0.1, far: 80, position: [0, 3, 10] }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !light, powerPreference: 'high-performance' }}
         style={{ touchAction: 'pan-y' }}
         onCreated={({ gl }) => {
           gl.toneMappingExposure = 1.05
@@ -229,7 +270,7 @@ export default function Stage3D({
         }}
       >
         <ActivityContext.Provider value={activity}>
-          <DetailContext.Provider value={FULL}>
+          <DetailContext.Provider value={light ? LIGHT : FULL}>
             <Scene
               layers={layers}
               shadows={shadows}
@@ -239,6 +280,8 @@ export default function Stage3D({
               wrapStyle={wrapStyle}
               exploded={exploded}
               hold={hold}
+              settled={generation.count > 0}
+              reflections={!light}
               view={view}
               labels={labels}
               onPlaced={setPlaced}
@@ -247,6 +290,7 @@ export default function Stage3D({
           </DetailContext.Provider>
           <ActivityWatcher />
           <FirstFrame onReady={onReady} />
+          <Perf mode={mode} still={still} frameloop={frameloop} onSlow={onSlow} onVerySlow={onVerySlow} />
         </ActivityContext.Provider>
       </Canvas>
 

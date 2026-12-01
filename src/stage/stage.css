@@ -159,3 +159,46 @@
     font-size: 0.82rem;
   }
 }
+
+/* ----- qualidade do 3D e modo parado ----- */
+.stage-quality {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 11px 4px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgb(255 250 241 / 0.92);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.stage-quality[aria-pressed='true'] {
+  background: var(--mustard);
+}
+
+.stage-still {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--pop);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-align: center;
+}
