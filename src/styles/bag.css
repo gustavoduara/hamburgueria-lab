@@ -270,13 +270,18 @@
   align-items: start;
 }
 
+.confirm-video {
+  width: 100%;
+  max-width: 540px;
+}
+
 .order-player {
   display: grid;
   gap: 10px;
   justify-items: start;
 }
 
-.order-player > div:first-child,
+.order-frame,
 .order-player.is-loading {
   width: 100%;
   overflow: hidden;

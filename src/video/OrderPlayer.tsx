@@ -24,23 +24,27 @@ export default function OrderPlayer({ order }: { order: Order }) {
 
   return (
     <div className="order-player">
-      <Player
-        ref={player}
-        component={OrderVideo}
-        inputProps={inputProps}
-        durationInFrames={DURATION}
-        fps={FPS}
-        compositionWidth={SIZE}
-        compositionHeight={SIZE}
-        autoPlay={!reduced}
-        initialFrame={reduced ? DURATION - 1 : 0}
-        loop={false}
-        controls={false}
-        clickToPlay={false}
-        moveToBeginningWhenEnded={false}
-        acknowledgeRemotionLicense
-        style={{ width: '100%', aspectRatio: '1 / 1' }}
-      />
+      <div className="order-frame">
+        <Player
+          ref={player}
+          component={OrderVideo}
+          inputProps={inputProps}
+          durationInFrames={DURATION}
+          fps={FPS}
+          compositionWidth={SIZE}
+          compositionHeight={SIZE}
+          autoPlay={!reduced}
+          initialFrame={reduced ? DURATION - 1 : 0}
+          loop={false}
+          controls={false}
+          clickToPlay={false}
+          moveToBeginningWhenEnded={false}
+          acknowledgeRemotionLicense
+          // a animação não tem som: sem elementos de áudio reservados
+          numberOfSharedAudioTags={0}
+          style={{ width: '100%', aspectRatio: '1 / 1' }}
+        />
+      </div>
       <button
         type="button"
         className="btn ghost small"
