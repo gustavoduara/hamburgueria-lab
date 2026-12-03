@@ -1,0 +1,19 @@
+{
+  "name": "Empilha · Hamburgueria de montar",
+  "short_name": "Empilha",
+  "description": "Monte o seu hambúrguer e veja cada camada cair em 3D. Projeto de portfólio.",
+  "lang": "pt-BR",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf3e4",
+  "theme_color": "#fbf3e4",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
