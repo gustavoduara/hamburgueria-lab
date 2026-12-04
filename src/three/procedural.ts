@@ -47,6 +47,72 @@ export function fbm(u: number, v: number, base: number, octaves: number, seed: n
   return sum / norm
 }
 
+// Células numa grade que pode ser mais larga que alta (para texturas que dão a volta
+// numa peça redonda: muitas células em volta e poucas na altura).
+export function worleyGrid(x: number, y: number, periodX: number, periodY: number, seed: number) {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  let f1 = 9
+  let f2 = 9
+  let id = 0
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      const cx = xi + i
+      const cy = yi + j
+      const wx = mod(cx, periodX)
+      const wy = mod(cy, periodY)
+      const px = cx + hash2(wx, wy, seed)
+      const py = cy + hash2(wx, wy, seed + 7)
+      const d = Math.hypot(px - x, py - y)
+      if (d < f1) {
+        f2 = f1
+        f1 = d
+        id = hash2(wx, wy, seed + 13)
+      } else if (d < f2) f2 = d
+    }
+  }
+  return { f1, f2, id }
+}
+
+// Ruído 3D suave, para deformar as peças por dentro do espaço (sem emendas na malha).
+export function makeNoise3D(seed: number) {
+  const hash3 = (x: number, y: number, z: number) => {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683) ^ Math.imul(seed, 2147483647)
+    h = Math.imul(h ^ (h >>> 13), 1274126177)
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+  }
+  const noise = (x: number, y: number, z: number) => {
+    const xi = Math.floor(x)
+    const yi = Math.floor(y)
+    const zi = Math.floor(z)
+    const xf = quintic(x - xi)
+    const yf = quintic(y - yi)
+    const zf = quintic(z - zi)
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+    const face = (dz: number) =>
+      lerp(
+        lerp(hash3(xi, yi, zi + dz), hash3(xi + 1, yi, zi + dz), xf),
+        lerp(hash3(xi, yi + 1, zi + dz), hash3(xi + 1, yi + 1, zi + dz), xf),
+        yf,
+      )
+    return lerp(face(0), face(1), zf)
+  }
+  // soma de oitavas, de -0,5 a 0,5
+  return (x: number, y: number, z: number, octaves = 3) => {
+    let sum = 0
+    let amp = 1
+    let norm = 0
+    let f = 1
+    for (let o = 0; o < octaves; o++) {
+      sum += noise(x * f + o * 17.3, y * f, z * f) * amp
+      norm += amp
+      amp *= 0.5
+      f *= 2
+    }
+    return sum / norm - 0.5
+  }
+}
+
 // Células (worley): distância até o ponto sorteado mais próximo e o segundo mais próximo.
 // Parece carne moída, miolo de pão, empanado e sementes, dependendo do uso.
 export function worley(u: number, v: number, cells: number, seed: number) {
@@ -150,26 +216,32 @@ const surfaceCache = new Map<string, SurfaceMaps>()
 
 // Uma conta por pixel e três texturas de saída: cor, relevo (bumpMap) e aspereza
 // (roughnessMap: escuro = brilhante, claro = fosco). É o que tira o "plástico" da comida.
-export function surfaceTextures(key: string, size: number, fn: (u: number, v: number) => Surface, repeat?: [number, number]) {
-  const fullKey = `${key}@${size}`
+export function surfaceTextures(
+  key: string,
+  size: number | [number, number],
+  fn: (u: number, v: number) => Surface,
+  repeat?: [number, number],
+) {
+  const [width, height] = typeof size === 'number' ? [size, size] : size
+  const fullKey = `${key}@${width}x${height}`
   const hit = surfaceCache.get(fullKey)
   if (hit) return hit
   const make = () => {
     const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
+    canvas.width = width
+    canvas.height = height
     const ctx = canvas.getContext('2d')!
-    return { canvas, ctx, image: ctx.createImageData(size, size) }
+    return { canvas, ctx, image: ctx.createImageData(width, height) }
   }
   const color = make()
   const bump = make()
   const rough = make()
-  for (let y = 0; y < size; y++) {
-    const v = (y + 0.5) / size
-    for (let x = 0; x < size; x++) {
-      const u = (x + 0.5) / size
+  for (let y = 0; y < height; y++) {
+    const v = (y + 0.5) / height
+    for (let x = 0; x < width; x++) {
+      const u = (x + 0.5) / width
       const s = fn(u, v)
-      const i = (y * size + x) * 4
+      const i = (y * width + x) * 4
       color.image.data[i] = s.color[0]
       color.image.data[i + 1] = s.color[1]
       color.image.data[i + 2] = s.color[2]

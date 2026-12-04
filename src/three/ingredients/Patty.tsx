@@ -5,9 +5,10 @@ import type { Doneness, MeatId } from '../../data/ingredients'
 import { LAYER_HEIGHT } from '../../burger/layers'
 import { hashString } from '../../lib/random'
 import { makeNoise2D, makeWobble, revolve, type Displace, type Profile } from '../geometry'
+import { makeNoise3D, smoothstep } from '../procedural'
 import { useDetail } from '../quality'
 import { cookMaterial } from './cookMaterial'
-import { grillMarksTexture, meatBumpTexture, meatSideTexture, meatTexture } from './meatTextures'
+import { MEAT_SHINE, grillMarksTexture, meatFaceSurface, meatSideSurface } from './meatTextures'
 
 export const PATTY_H = LAYER_HEIGHT.patty
 
@@ -64,6 +65,7 @@ function displaceFor(type: MeatId): Displace {
     [55, 0.004],
   ])
   const noise = makeNoise2D(seed)
+  const crumble = makeNoise3D(seed + 3)
   const [sx, sz] = crispy ? [1.06, 0.95] : [1, 1]
   return (p, phi) => {
     const k = 1 + ragged(phi) * (crispy ? 1.7 : 1)
@@ -71,6 +73,22 @@ function displaceFor(type: MeatId): Displace {
     p.z *= k * sz
     const lump = noise(p.x * 2.8 + 10, p.z * 2.8 + 10) - 0.5
     p.y += lump * (crispy ? 0.05 : 0.032) * (p.y > PATTY_H / 2 ? 1 : -0.5)
+    // Relevo de carne moída: calombos em 3D, para fora na borda e para cima/baixo nas faces.
+    // Depende só da posição, então a lateral e as faces continuam coladas na emenda.
+    const r = Math.hypot(p.x, p.z) || 1
+    const edge = smoothstep(0.72, 0.98, r)
+    const up = p.y > PATTY_H / 2 ? 1 : -1
+    let dx = (p.x / r) * edge
+    let dy = up * (1 - edge)
+    let dz = (p.z / r) * edge
+    const len = Math.hypot(dx, dy, dz) || 1
+    dx /= len
+    dy /= len
+    dz /= len
+    const amount = crumble(p.x * 6, p.y * 6, p.z * 6, 3) * (crispy ? 0.07 : 0.05) + crumble(p.x * 19, p.y * 19, p.z * 19, 2) * 0.018
+    p.x += dx * amount
+    p.y += dy * amount * 0.7
+    p.z += dz * amount
   }
 }
 
@@ -81,24 +99,29 @@ function pattyGeometry(type: MeatId, segments: number) {
   let parts = geometries.get(key)
   if (!parts) {
     const displace = displaceFor(type)
+    // mais voltas e fileiras para o relevo miúdo aparecer na silhueta
+    const around = Math.round(segments * 1.8)
     parts = {
-      side: revolve(sideProfile, 16, segments, displace),
-      top: revolve(topProfile, 10, segments, displace, 'planar', 1.12),
-      bottom: revolve(bottomProfile, 8, segments, displace, 'planar', 1.12),
+      side: revolve(sideProfile, 28, around, displace),
+      top: revolve(topProfile, 22, around, displace, 'planar', 1.12),
+      bottom: revolve(bottomProfile, 14, around, displace, 'planar', 1.12),
     }
     geometries.set(key, parts)
   }
   return parts
 }
 
-function pattyMaterials(type: MeatId) {
-  const map = meatTexture(type)
+function pattyMaterials(type: MeatId, size: number, physical: boolean) {
+  const face = meatFaceSurface(type, size)
+  const side = meatSideSurface(type, size * 2)
   const marks = hasMarks(type) ? grillMarksTexture() : undefined
-  const face = () => cookMaterial({ map, bumpMap: meatBumpTexture(), bumpScale: 2.2, roughness: type === 'frango' ? 0.68 : 0.46, raw: raw[type], marks })
+  const juice = physical ? MEAT_SHINE[type] : 0
+  const faceMaterial = () =>
+    cookMaterial({ map: face.map, bumpMap: face.bump, bumpScale: 5, roughness: 1, roughnessMap: face.rough, raw: raw[type], marks, juice })
   return {
-    top: face(),
-    bottom: face(),
-    side: cookMaterial({ map: meatSideTexture(type), bumpMap: meatBumpTexture(), bumpScale: 1.6, roughness: 0.68, raw: raw[type] }),
+    top: faceMaterial(),
+    bottom: faceMaterial(),
+    side: cookMaterial({ map: side.map, bumpMap: side.bump, bumpScale: 4, roughness: 1, roughnessMap: side.rough, raw: raw[type], juice: juice * 0.6 }),
   }
 }
 
@@ -106,7 +129,8 @@ export function Patty({ variant, control }: { variant: string; control?: PattyCo
   const [type, doneness] = variant.split(':') as [MeatId, Doneness]
   const detail = useDetail()
   const parts = pattyGeometry(type, detail.segments)
-  const materials = useMemo(() => pattyMaterials(type), [type])
+  const size = detail.mode === 'leve' ? 256 : 512
+  const materials = useMemo(() => pattyMaterials(type, size, detail.physical), [type, size, detail.physical])
 
   useEffect(
     () => () => {
