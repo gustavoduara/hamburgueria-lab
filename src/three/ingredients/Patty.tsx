@@ -8,7 +8,8 @@ import { makeNoise2D, makeWobble, revolve, type Displace, type Profile } from '.
 import { makeNoise3D, smoothstep } from '../procedural'
 import { useDetail } from '../quality'
 import { cookMaterial } from './cookMaterial'
-import { MEAT_SHINE, grillMarksTexture, meatFaceSurface, meatSideSurface } from './meatTextures'
+import { MEAT_SHINE, grillMarksTexture } from './meatTextures'
+import { bakeSurface } from '../surfaces/bake'
 
 export const PATTY_H = LAYER_HEIGHT.patty
 
@@ -112,8 +113,8 @@ function pattyGeometry(type: MeatId, segments: number) {
 }
 
 function pattyMaterials(type: MeatId, size: number, physical: boolean) {
-  const face = meatFaceSurface(type, size)
-  const side = meatSideSurface(type, size * 2)
+  const face = bakeSurface('carne-face', [type], size)
+  const side = bakeSurface('carne-lado', [type], [size * 2, size / 2])
   const marks = hasMarks(type) ? grillMarksTexture() : undefined
   const juice = physical ? MEAT_SHINE[type] : 0
   const faceMaterial = () =>

@@ -1,0 +1,19 @@
+import { crumbField, crustField } from '../ingredients/bunTextures'
+import { meatFaceField, meatSideField } from '../ingredients/meatTextures'
+import { woodField } from '../scene/kitchenTextures'
+import type { SurfaceFn } from './fill'
+
+// Receitas de superfície por nome. Uma função não passa de uma thread para outra, então o
+// worker recebe só o nome e os parâmetros e monta a mesma conta do lado de lá.
+export const recipes = {
+  casca: crustField,
+  miolo: crumbField,
+  'carne-face': meatFaceField,
+  'carne-lado': meatSideField,
+  madeira: woodField,
+} satisfies Record<string, (...args: never[]) => SurfaceFn>
+
+export type RecipeName = keyof typeof recipes
+export type RecipeArgs<N extends RecipeName> = Parameters<(typeof recipes)[N]>
+
+export const recipeFn = (name: RecipeName, args: readonly unknown[]) => (recipes[name] as (...args: unknown[]) => SurfaceFn)(...args)

@@ -2,19 +2,20 @@ import { useMemo } from 'react'
 import { useDetail } from '../quality'
 import { MeshStandardMaterial } from 'three'
 import { BOARD_HEIGHT, BOARD_RADIUS, WALL_Z } from '../constants'
-import { blobTexture, signTexture, tileTexture, wallShadeTexture, woodSurface } from './kitchenTextures'
+import { blobTexture, signTexture, tileTexture, wallShadeTexture } from './kitchenTextures'
+import { bakeSurface } from '../surfaces/bake'
 
 // Bancada de madeira, parede de azulejos com a placa da casa e a tábua onde o burger é montado.
 export default function Kitchen({ shadows }: { shadows: boolean }) {
   const detail = useDetail()
   const size = detail.mode === 'leve' ? 256 : 512
   const board = useMemo(() => {
-    const wood = woodSurface('tabua', size)
+    const wood = bakeSurface('madeira', ['tabua'], size)
     const top = new MeshStandardMaterial({ map: wood.map, bumpMap: wood.bump, bumpScale: 3, roughnessMap: wood.rough, roughness: 1 })
     const side = new MeshStandardMaterial({ color: '#a9743f', roughness: 0.75 })
     return [side, top, side]
   }, [size])
-  const counter = useMemo(() => woodSurface('bancada', size), [size])
+  const counter = useMemo(() => bakeSurface('madeira', ['bancada'], size, [6, 2]), [size])
 
   return (
     <group>

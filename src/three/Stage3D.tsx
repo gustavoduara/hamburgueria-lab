@@ -18,6 +18,7 @@ import { layoutStack, type Placed } from './stack/layout'
 import Stack from './stack/Stack'
 import Wrap from './stack/Wrap'
 import { createView, type ViewState } from './view'
+import { onSurfaceReady } from './surfaces/bake'
 
 export type Stage3DProps = {
   layers: Layer[]
@@ -194,6 +195,13 @@ function Scene({
   )
 }
 
+// Uma textura completa chegou do worker: redesenha uma vez, mesmo com a cena dormindo.
+function SurfaceWatcher() {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => onSurfaceReady(() => invalidate()), [invalidate])
+  return null
+}
+
 export default function Stage3D({
   layers,
   label,
@@ -292,6 +300,7 @@ export default function Stage3D({
             />
           </DetailContext.Provider>
           <ActivityWatcher />
+          <SurfaceWatcher />
           <FirstFrame onReady={onReady} />
           <Perf mode={mode} still={still} frameloop={frameloop} onSlow={onSlow} onVerySlow={onVerySlow} />
         </ActivityContext.Provider>

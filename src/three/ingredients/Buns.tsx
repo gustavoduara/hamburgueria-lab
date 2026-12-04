@@ -14,11 +14,11 @@ import {
   MeshStandardMaterial,
   Quaternion,
   SphereGeometry,
+  InstancedBufferAttribute,
   Vector3,
   type Material,
 } from 'three'
 import type { BunId } from '../../data/ingredients'
-import { LAYER_HEIGHT } from '../../burger/layers'
 import { hashString, seededRandom } from '../../lib/random'
 import { makeWobble, revolve, surfaceNormal, surfacePoint, type Displace, type Profile } from '../geometry'
 import { useDetail, type Detail } from '../quality'
@@ -26,7 +26,9 @@ import { clamp, easeOutBack, now } from '../time'
 import { useActivity } from '../activity'
 import { makeTexture } from '../textures'
 import { drawMark } from '../../brand/drawLogo'
-import { crumbTexture, crustBumpTexture } from './bunTextures'
+import { makeNoise3D } from '../procedural'
+import { bakeSurface } from '../surfaces/bake'
+import { BOTTOM_H, TOP_H, bottomProfile, crumbProfile, topProfile } from './bunShapes'
 
 type Look = {
   top: string // topo da cúpula, mais assado
@@ -41,52 +43,16 @@ type Look = {
 
 // Cada pão tem a sua cor de forno, brilho e cobertura.
 const looks: Record<BunId, Look> = {
-  brioche: { top: '#9c4e17', mid: '#c9772a', band: '#efc07a', crumb: '#f6dfae', roughness: 0.36, clearcoat: 0.75, topping: 'gergelim', seed: '#f6ead0' },
-  australiano: { top: '#3a1d10', mid: '#51301c', band: '#7b4a2c', crumb: '#c99a6e', roughness: 0.52, clearcoat: 0.22, topping: 'fuba', seed: '#e7c98d' },
-  carvao: { top: '#141110', mid: '#211d1b', band: '#3a3431', crumb: '#5a514b', roughness: 0.4, clearcoat: 0.5, topping: 'gergelim', seed: '#f3ead6' },
-  batata: { top: '#c98a1f', mid: '#e3a83b', band: '#f7d784', crumb: '#fbe7b4', roughness: 0.55, clearcoat: 0.12, topping: null, seed: '#ffffff' },
+  brioche: { top: '#7f3c12', mid: '#b8641f', band: '#e9b46a', crumb: '#f3dba8', roughness: 0.36, clearcoat: 0.5, topping: 'gergelim', seed: '#f2e4c4' },
+  australiano: { top: '#2f170c', mid: '#4a2a17', band: '#764528', crumb: '#c4966a', roughness: 0.52, clearcoat: 0.2, topping: 'fuba', seed: '#e2c287' },
+  carvao: { top: '#100d0c', mid: '#1c1816', band: '#36302c', crumb: '#5a514b', roughness: 0.4, clearcoat: 0.38, topping: 'gergelim', seed: '#f1e6cf' },
+  batata: { top: '#c07f1c', mid: '#dfa23a', band: '#f4d27e', crumb: '#f9e4b0', roughness: 0.55, clearcoat: 0.15, topping: null, seed: '#ffffff' },
 }
-
-const TOP_H = LAYER_HEIGHT['bun-top']
-const BOTTOM_H = LAYER_HEIGHT['bun-bottom']
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
-
-// Pão de cima: base reta (o corte), borda arredondada e cúpula de travesseiro.
-const topProfile: Profile = (t) => {
-  if (t < 0.16) {
-    const k = t / 0.16
-    return [k * 0.93, 0.012 * k]
-  }
-  if (t < 0.3) {
-    const a = ((t - 0.16) / 0.14) * (Math.PI / 2)
-    return [0.93 + 0.075 * Math.sin(a), 0.012 + 0.13 * (1 - Math.cos(a))]
-  }
-  const theta = ((t - 0.3) / 0.7) * (Math.PI / 2)
-  return [1.005 * Math.cos(theta) ** 0.8, 0.142 + (TOP_H - 0.142) * Math.sin(theta) ** 0.93]
-}
-
-// Pão de baixo: fundo reto, lateral levemente estufada e o corte em cima (sem tampa:
-// o miolo é uma peça à parte, com textura própria).
-const bottomProfile: Profile = (t) => {
-  if (t < 0.15) return [(t / 0.15) * 0.9, 0]
-  if (t < 0.32) {
-    const a = ((t - 0.15) / 0.17) * (Math.PI / 2)
-    return [0.9 + 0.1 * Math.sin(a), 0.1 * (1 - Math.cos(a))]
-  }
-  if (t < 0.8) {
-    const k = (t - 0.32) / 0.48
-    return [1 + 0.014 * Math.sin(k * Math.PI), 0.1 + k * (BOTTOM_H - 0.06 - 0.1)]
-  }
-  const a = ((t - 0.8) / 0.2) * (Math.PI / 2)
-  return [0.945 + 0.055 * Math.cos(a), BOTTOM_H - 0.06 + 0.06 * Math.sin(a)]
-}
-
-// Percorrido da borda para o centro, para a face ficar virada para cima.
-const crumbProfile: Profile = (t) => [(1 - t) * 0.945, BOTTOM_H - 0.002 + 0.008 * (1 - (1 - t) ** 2)]
 
 function displaceFor(id: string, lumpy: boolean): Displace {
   const seed = hashString(id)
@@ -99,15 +65,30 @@ function displaceFor(id: string, lumpy: boolean): Displace {
     [2, 0.05],
     [3, 0.025],
   ])
+  const soft = makeNoise3D(seed + 2)
   return (p, phi) => {
     const k = 1 + round(phi)
     p.x *= k
     p.z *= k
-    if (lumpy && p.y > 0.15) p.y += lump(phi) * (p.y - 0.15) * 0.22
+    if (lumpy && p.y > 0.15) {
+      p.y += lump(phi) * (p.y - 0.15) * 0.22
+      // massa que cresceu no forno: ondulações suaves, nunca uma cúpula perfeita
+      const n = soft(p.x * 2.4, p.y * 2.4, p.z * 2.4, 3)
+      const k2 = 1 + n * 0.03
+      p.x *= k2
+      p.z *= k2
+      p.y += n * 0.04 * ((p.y - 0.15) / (TOP_H - 0.15))
+    } else {
+      const n = soft(p.x * 3, p.y * 3, p.z * 3, 2)
+      p.x *= 1 + n * 0.012
+      p.z *= 1 + n * 0.012
+    }
   }
 }
 
 // Cor de forno pintada direto nos vértices: faixa clara embaixo, topo mais dourado.
+const ovenSpots = makeNoise3D(4242)
+
 function paint(geometry: BufferGeometry, look: Look, part: 'top' | 'bottom') {
   const position = geometry.getAttribute('position')
   const uv = geometry.getAttribute('uv')
@@ -120,17 +101,22 @@ function paint(geometry: BufferGeometry, look: Look, part: 'top' | 'bottom') {
   for (let i = 0; i < position.count; i++) {
     const y = position.getY(i)
     const t = uv.getY(i)
+    // manchas de forno: o calor não doura tudo por igual
+    const spot = ovenSpots(position.getX(i) * 3.2, position.getY(i) * 3.2, position.getZ(i) * 3.2, 3)
     if (part === 'top') {
       if (t < 0.15) c.copy(crumb)
       else {
-        const h = clamp((y - 0.14) / (TOP_H - 0.14))
-        c.copy(band).lerp(mid, smoothstep(0, 0.3, h)).lerp(top, smoothstep(0.4, 1, h))
+        const h = clamp((y - 0.14) / (TOP_H - 0.14) + spot * 0.35)
+        c.copy(band).lerp(mid, smoothstep(0.02, 0.32, h)).lerp(top, smoothstep(0.38, 1.05, h))
+        // a beirada de baixo da cúpula é a faixa mais clara (onde um pão encostou no outro)
+        if (t < 0.34) c.lerp(band, 0.35)
       }
     } else {
-      c.copy(mid).lerp(band, smoothstep(0.5, 0.97, y / BOTTOM_H))
-      if (t < 0.15) c.multiplyScalar(0.9)
+      c.copy(mid).lerp(band, smoothstep(0.45, 0.97, y / BOTTOM_H + spot * 0.3))
+      // o fundo assou encostado na forma: mais escuro
+      if (t < 0.2) c.lerp(top, 0.45)
     }
-    const jitter = 1 + (Math.sin(i * 12.9898) * 43758.5453 - Math.floor(Math.sin(i * 12.9898) * 43758.5453) - 0.5) * 0.06
+    const jitter = 1 + spot * 0.12
     colors[i * 3] = c.r * jitter
     colors[i * 3 + 1] = c.g * jitter
     colors[i * 3 + 2] = c.b * jitter
@@ -144,20 +130,47 @@ function cached<T>(key: string, make: () => T): T {
   return cache.get(key) as T
 }
 
-function crustMaterial(id: BunId, detail: Detail): Material {
+// Casca: cor de forno nos vértices, poros e rachaduras finas na textura, brilho de ovo
+// pincelado só na cúpula (a faixa de baixo e a base são foscas) e um aveludado de pão.
+function crustMaterial(id: BunId, detail: Detail, part: 'top' | 'bottom'): Material {
   const look = looks[id]
-  return cached(`casca-${id}-${detail.physical}`, () =>
-    detail.physical
+  const width = detail.mode === 'leve' ? 512 : 1024
+  return cached(`casca-${id}-${part}-${detail.physical}-${width}`, () => {
+    const glossy = look.clearcoat > 0.3 && part === 'top'
+    const surface = bakeSurface('casca', [part, glossy], [width, width / 4])
+    const common = {
+      vertexColors: true,
+      map: surface.map,
+      bumpMap: surface.bump,
+      bumpScale: 1.2,
+      roughnessMap: surface.rough,
+      roughness: part === 'top' ? 1 : 1.15,
+    }
+    return detail.physical
       ? new MeshPhysicalMaterial({
-          vertexColors: true,
-          roughness: look.roughness,
-          clearcoat: look.clearcoat,
+          ...common,
+          clearcoat: part === 'top' ? look.clearcoat : 0.08,
           clearcoatRoughness: 0.32,
-          bumpMap: crustBumpTexture(),
-          bumpScale: 1.4,
+          sheen: 0.35,
+          sheenRoughness: 0.6,
+          sheenColor: new Color('#ffd9a0'),
         })
-      : new MeshStandardMaterial({ vertexColors: true, roughness: look.roughness + 0.05, bumpMap: crustBumpTexture(), bumpScale: 1.4 }),
-  )
+      : new MeshStandardMaterial(common)
+  })
+}
+
+// Gergelim: semente achatada em forma de gota, não uma bolinha.
+function seedGeometry() {
+  const geometry = new SphereGeometry(1, 10, 6)
+  const position = geometry.getAttribute('position')
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i)
+    // uma ponta afina, a outra fica arredondada
+    const taper = x > 0 ? 1 - x * 0.45 : 1
+    position.setXYZ(i, x, position.getY(i) * taper, position.getZ(i) * taper)
+  }
+  geometry.computeVertexNormals()
+  return geometry
 }
 
 const up = new Vector3(0, 1, 0)
@@ -167,11 +180,14 @@ function toppingMesh(id: BunId, detail: Detail, profile: Profile, displace: Disp
   const look = looks[id]
   if (!look.topping) return null
   const fuba = look.topping === 'fuba'
-  const count = fuba ? Math.round(detail.seeds * 1.8) : detail.seeds
+  const count = fuba ? Math.round(detail.seeds * 1.8) : Math.round(detail.seeds * 1.5)
   return cached(`cobertura-${id}-${count}`, () => {
-    const geometry = new SphereGeometry(1, fuba ? 5 : 8, fuba ? 4 : 6)
-    const material = new MeshStandardMaterial({ color: look.seed, roughness: fuba ? 0.9 : 0.5 })
+    const geometry = fuba ? new SphereGeometry(1, 5, 4) : seedGeometry()
+    const material = new MeshStandardMaterial({ color: '#ffffff', roughness: fuba ? 0.9 : 0.45 })
     const mesh = new InstancedMesh(geometry, material, count)
+    // cada semente com o seu tom: marfim, bege e algumas tostadas
+    const tones = (fuba ? ['#e8cc93', '#d9b674', '#f0dcae'] : [look.seed, '#e9d4a8', '#dcbf86', '#f7eed8', '#c99a5a']).map((hex) => new Color(hex))
+    const colors = new Float32Array(count * 3)
     const rand = seededRandom(hashString(id) + 77)
     const matrix = new Matrix4()
     const quaternion = new Quaternion()
@@ -190,13 +206,19 @@ function toppingMesh(id: BunId, detail: Detail, profile: Profile, displace: Disp
       quaternion.setFromUnitVectors(up, normal)
       twist.setFromAxisAngle(up, rand() * Math.PI * 2)
       quaternion.multiply(twist)
+      const size = 0.8 + rand() * 0.45
       if (fuba) scale.set(0.02 + rand() * 0.012, 0.006, 0.016 + rand() * 0.01)
-      else scale.set(0.045 * (0.85 + rand() * 0.3), 0.016, 0.026)
-      position.addScaledVector(normal, fuba ? 0.003 : 0.008)
+      else scale.set(0.034 * size, 0.011 * size, 0.019 * size)
+      // meio enterradas na casca, como saem do forno
+      position.addScaledVector(normal, fuba ? 0.003 : 0.004)
       matrix.compose(position, quaternion, scale)
       mesh.setMatrixAt(k, matrix)
+      const tone = tones[Math.floor(rand() * tones.length)]
+      colors.set([tone.r, tone.g, tone.b], k * 3)
     }
+    mesh.instanceColor = new InstancedBufferAttribute(colors, 3)
     mesh.instanceMatrix.needsUpdate = true
+    mesh.castShadow = false
     mesh.receiveShadow = true
     return mesh
   })
@@ -252,7 +274,7 @@ export function BunTop({ variant }: { variant: string }) {
 
   return (
     <group>
-      <mesh geometry={geometry} material={crustMaterial(id, detail)} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
+      <mesh geometry={geometry} material={crustMaterial(id, detail, 'top')} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
       {topping && <primitive object={topping} dispose={null} />}
       {variant.includes('bandeira') && <Flag />}
     </group>
@@ -277,14 +299,17 @@ export function BunBottom({ variant }: { variant: string }) {
     () => cached(`miolo-${id}-${detail.segments}`, () => revolve(crumbProfile, 6, detail.segments, displace, 'planar', 0.95)),
     [id, detail.segments, displace],
   )
-  const crumbMaterial = cached(
-    `miolo-material-${id}-${toast === 'tostado'}`,
-    () => new MeshStandardMaterial({ map: crumbTexture(looks[id].crumb, toast === 'tostado'), roughness: 0.88 }),
-  )
+  // a casca do pão de cima já vai sendo preparada em segundo plano para a finalização
+  useMemo(() => crustMaterial(id, detail, 'top'), [id, detail])
+  const crumbSize = detail.mode === 'leve' ? 256 : 512
+  const crumbMaterial = cached(`miolo-material-${id}-${toast === 'tostado'}-${crumbSize}`, () => {
+    const surface = bakeSurface('miolo', [looks[id].crumb, looks[id].mid, toast === 'tostado'], crumbSize)
+    return new MeshStandardMaterial({ map: surface.map, bumpMap: surface.bump, bumpScale: 3, roughnessMap: surface.rough, roughness: 1 })
+  })
 
   return (
     <group>
-      <mesh geometry={crust} material={crustMaterial(id, detail)} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
+      <mesh geometry={crust} material={crustMaterial(id, detail, 'bottom')} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
       <mesh geometry={crumb} material={crumbMaterial} receiveShadow={detail.shadows} dispose={null} />
     </group>
   )
