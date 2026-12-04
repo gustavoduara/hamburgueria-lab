@@ -83,8 +83,21 @@ export function makeWobble(seed: number, terms: [frequency: number, amplitude: n
   return (phi: number) => waves.reduce((sum, w) => sum + Math.sin(phi * w.frequency + w.phase) * w.amplitude, 0)
 }
 
+// Seção quase retangular, de cantos arredondados, para anéis cortados (cebola, pimenta):
+// começa no meio da face de dentro e dá a volta por baixo, por fora e por cima. "q" diz se
+// um ponto da seção fica do lado de dentro (0) ou de fora (1) do anel.
+export function ringSection(middle: number, width: number, height: number) {
+  const round = (x: number) => Math.sign(x) * Math.abs(x) ** 0.4
+  const section: Profile = (t) => {
+    const theta = Math.PI + t * Math.PI * 2
+    return [middle + (width / 2) * round(Math.cos(theta)), (height / 2) * (1 + round(Math.sin(theta)))]
+  }
+  const q = (t: number) => Math.min(1, Math.max(0, (section(t)[0] - (middle - width / 2)) / width))
+  return { section, q }
+}
+
 // Disco com lateral e duas faces separadas: as faces usam textura projetada de cima
-// (rodela de tomate, picles, jalapeño), e a lateral faz o papel da casca. "rows" dá mais voltas
+// (rodela de tomate, picles), e a lateral faz o papel da casca. "rows" dá mais voltas
 // nas faces (para ondular o corte do picles); "bulge" estufa a lateral, como a fatia
 // tirada de uma fruta redonda.
 type DiscOptions = { rows?: number; bulge?: number }

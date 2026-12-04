@@ -1,11 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { Color, DoubleSide, Float32BufferAttribute, MeshPhysicalMaterial, MeshStandardMaterial, Vector3, type Material } from 'three'
 import { hashString, seededRandom } from '../../lib/random'
-import { discParts, makeWobble, revolve, type Displace } from '../geometry'
+import { discParts, makeWobble, revolve, ringSection, type Displace } from '../geometry'
 import { makeNoise3D, smoothstep } from '../procedural'
 import { useDetail, type Detail } from '../quality'
 import { bakeSurface } from '../surfaces/bake'
-import { clamp } from '../time'
 
 const cache = new Map<string, unknown>()
 function cached<T>(key: string, make: () => T): T {
@@ -184,12 +183,7 @@ function onionBand(seed: number, radius: number, segments: number) {
     [2, 0.0025],
     [3, 0.0015],
   ])
-  const round = (x: number) => Math.sign(x) * Math.abs(x) ** 0.4
-  // a seção começa no meio da face de dentro e dá a volta por baixo, por fora e por cima
-  const section = (t: number): [number, number] => {
-    const theta = Math.PI + t * Math.PI * 2
-    return [radius + (BAND_W / 2) * round(Math.cos(theta)), (BAND_H / 2) * (1 + round(Math.sin(theta)))]
-  }
+  const { section, q } = ringSection(radius, BAND_W, BAND_H)
   const displace: Displace = (p, phi) => {
     const k = 1 + outline(phi)
     p.x *= k
@@ -204,10 +198,10 @@ function onionBand(seed: number, radius: number, segments: number) {
   const purple = new Color('#76205f')
   const c = new Color()
   for (let i = 0; i < uv.count; i++) {
-    const q = clamp((section(uv.getY(i))[0] - (radius - BAND_W / 2)) / BAND_W)
+    const at = q(uv.getY(i))
     c.copy(white)
-      .lerp(lilac, smoothstep(0.35, 0.8, q))
-      .lerp(purple, smoothstep(0.72, 0.98, q))
+      .lerp(lilac, smoothstep(0.35, 0.8, at))
+      .lerp(purple, smoothstep(0.72, 0.98, at))
     colors.set([c.r, c.g, c.b], i * 3)
   }
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
