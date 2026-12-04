@@ -9,13 +9,15 @@ export type Displace = (point: Vector3, phi: number, t: number) => void
 const point = new Vector3()
 
 // Gira um perfil em volta do eixo Y e monta a malha com coordenadas de textura.
-// "planar" projeta a textura de cima (para discos como o miolo do pão e a fatia de tomate).
+// "planar" projeta a textura de cima (para discos como o miolo do pão);
+// "rest" também, mas antes do ajuste fino: a textura acompanha a borda irregular
+// (a pele da rodela de tomate segue a borda, mesmo onde ela entorta).
 export function revolve(
   profile: Profile,
   rows: number,
   segments: number,
   displace?: Displace,
-  uvMode: 'lathe' | 'planar' = 'lathe',
+  uvMode: 'lathe' | 'planar' | 'rest' = 'lathe',
   planarRadius = 1,
 ) {
   const positions: number[] = []
@@ -27,10 +29,11 @@ export function revolve(
     for (let j = 0; j <= segments; j++) {
       const phi = (j / segments) * Math.PI * 2
       point.set(Math.sin(phi) * radius, y, Math.cos(phi) * radius)
+      if (uvMode === 'rest') uvs.push(0.5 + point.x / (2 * planarRadius), 0.5 - point.z / (2 * planarRadius))
       displace?.(point, phi, t)
       positions.push(point.x, point.y, point.z)
       if (uvMode === 'planar') uvs.push(0.5 + point.x / (2 * planarRadius), 0.5 - point.z / (2 * planarRadius))
-      else uvs.push(j / segments, t)
+      else if (uvMode === 'lathe') uvs.push(j / segments, t)
     }
   }
   const cols = segments + 1
@@ -81,12 +84,16 @@ export function makeWobble(seed: number, terms: [frequency: number, amplitude: n
 }
 
 // Disco com lateral e duas faces separadas: as faces usam textura projetada de cima
-// (rodela de tomate, picles, jalapeño), e a lateral faz o papel da casca.
-export function discParts(radius: number, height: number, segments: number, displace?: Displace) {
+// (rodela de tomate, picles, jalapeño), e a lateral faz o papel da casca. "rows" dá mais voltas
+// nas faces (para ondular o corte do picles); "bulge" estufa a lateral, como a fatia
+// tirada de uma fruta redonda.
+type DiscOptions = { rows?: number; bulge?: number }
+
+export function discParts(radius: number, height: number, segments: number, displace?: Displace, { rows = 4, bulge = 0 }: DiscOptions = {}) {
   return {
-    side: revolve((t) => [radius, t * height], 2, segments, displace),
-    top: revolve((t) => [(1 - t) * radius, height], 4, segments, displace, 'planar', radius),
-    bottom: revolve((t) => [t * radius, 0], 4, segments, displace, 'planar', radius),
+    side: revolve((t) => [radius * (1 + bulge * Math.sin(Math.PI * t)), t * height], bulge ? 6 : 2, segments, displace),
+    top: revolve((t) => [(1 - t) * radius, height], rows, segments, displace, 'rest', radius),
+    bottom: revolve((t) => [t * radius, 0], rows, segments, displace, 'rest', radius),
   }
 }
 
