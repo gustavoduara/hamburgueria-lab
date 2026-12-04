@@ -16,12 +16,17 @@ Site de uma hamburgueria fictícia, a **Empilha**, em que a pessoa monta o próp
 - Na finalização, o pão de cima fecha o burger (com bandeirinha, se escolhida). Ao adicionar à sacola, ele é embrulhado em papel kraft ou xadrez, com o selo da marca.
 - Dois botões no fim: **Adicionar e finalizar** e **Adicionar e continuar pedindo**.
 
-**Ingredientes feitos por código** (nenhuma foto, logo ou modelo 3D baixado da internet)
+**Ingredientes realistas feitos por código** (nenhuma foto, logo ou modelo 3D baixado da internet)
 
-- Pães com brilho de pão pincelado, gergelim espalhado sobre a cúpula, fubá no australiano e miolo poroso (dourado quando selado na manteiga).
-- Carnes com textura de carne moída, borda irregular e marcas de chapa; a cor muda com o ponto. Frango empanado e burger vegetal têm aparência própria.
-- Queijo que amolece: as pontas caem pela borda da carne e os pingos escorrem.
-- Bacon ondulado, alface crespa com nervuras, rodelas de tomate com sementes, anéis de cebola roxa, picles ondulado, ovo frito, onion rings empanadas e jalapeño.
+- **Luz de estúdio de foto de comida:** rebatedores grandes e macios montados por código, que também aparecem como reflexo nos materiais brilhantes; sombras macias; tom de cor neutro, que não amarela a comida; bancada de madeira com relevo e fundo fora de foco.
+- **Pães:** casca com brilho de pão pincelado e manchas de forno, gergelim de verdade (sementes achatadas em forma de gota, deitadas sobre a cúpula, cada uma num tom), fubá no australiano e miolo poroso (dourado quando selado na manteiga).
+- **Carnes:** grãos de carne moída, crosta selada com gordura brilhando, borda irregular em 3D, marcas de chapa e verniz de suco; a cor muda com o ponto. Frango empanado e burger vegetal têm aparência própria.
+- **Queijo que derrete:** as pontas arredondam, as abas dobram rente à carne e assentam nos calombos, com pingos, brilho de gordura e gratinado no provolone.
+- **Saladas:** alface crespa com nervuras, acolchoado, babados e gotinhas de água; tomate com gel, sementes e pele lustrosa; cebola roxa em anéis de verdade; picles com corte ondulado.
+- **Extras:** bacon frito com faixas de gordura e carne, rugas e bordas tostadas; ovo com clara rendada e gema brilhante; onion rings com empanado em relevo; jalapeño em rodelas ocas, com sementes.
+- **Molhos:** fio achatado que engrossa nas curvas, pontas arredondadas, brilho próprio de cada molho e o filete caindo da bisnaga enquanto ela aperta.
+
+Como é feito: cada superfície é uma conta pixel a pixel (ruídos e células, como as de Voronoi) que devolve a cor, o relevo e o brilho de cada ponto. As contas rodam num worker, em paralelo à página: na hora aparece uma prévia pequena com as cores certas e a versão completa entra no lugar quando fica pronta, sem travar a tela.
 
 **Site**
 
@@ -37,9 +42,9 @@ Site de uma hamburgueria fictícia, a **Empilha**, em que a pessoa monta o próp
 - Funciona a partir de 360 px de largura, sem rolagem lateral. No montador, a prévia fica presa no topo enquanto as opções rolam por baixo.
 - O 3D (three.js) e o Remotion ficam em arquivos separados e só são baixados quando necessários. Medidas do build atual (compactado com gzip):
   - arquivo inicial: ~91 KB
-  - 3D: ~265 KB, baixado só no montador e nas páginas dos burgers (o download começa quando a pessoa encosta num link que leva até lá)
+  - 3D: ~274 KB, baixado só no montador e nas páginas dos burgers (o download começa quando a pessoa encosta num link que leva até lá), mais ~6 KB do worker que calcula as texturas
   - animação do pedido (Remotion): ~116 KB, só na confirmação
-- **Modo leve automático:** liga sozinho em aparelhos modestos (pouca memória ou poucos núcleos, ou economia de dados) ou quando o 3D fica abaixo de 28 quadros por segundo. Tira sombras, reflexos e antisserrilhado, reduz a resolução e o número de detalhes (sementes, fumaça, voltas das peças).
+- **Modo leve automático:** liga sozinho em aparelhos modestos (pouca memória ou poucos núcleos, ou economia de dados) ou quando o 3D fica abaixo de 28 quadros por segundo. Tira sombras, reflexos, verniz dos materiais e antisserrilhado, usa texturas com metade da resolução e reduz a resolução do desenho 3D e o número de detalhes (sementes, fumaça, voltas das peças). No burger mais pesado (3 carnes, 2 queijos, 6 extras e 2 molhos), o modo leve desenha cerca de 82 mil triângulos por quadro; o completo, cerca de 341 mil, contando a passada da sombra.
 - **Modo leve manual:** botão no canto do palco 3D e no rodapé. A escolha fica salva.
 - **Modo parado:** se mesmo no modo leve ficar abaixo de 12 quadros por segundo, o burger aparece pronto e parado, com um botão **Religar animações**.
 - **Plano B:** sem WebGL 2, ou se o 3D falhar, aparece uma ilustração do mesmo burger (desenhada em SVG a partir das mesmas camadas) e o pedido continua funcionando.
@@ -98,7 +103,8 @@ src/
   pages/       páginas (início, montador, burger, produto, sacola, finalização, pedido, a casa)
   stage/       palco do 3D: carregamento sob demanda, plano B, qualidade e modo parado
   state/       sacola, pedido, avisos e tela de carregamento
-  three/       cena 3D (carregada à parte): ingredientes, chapa, pilha, embrulho, câmera
+  three/       cena 3D (carregada à parte): luz, ingredientes, chapa, pilha, embrulho, câmera
+    surfaces/  texturas calculadas pixel a pixel num worker (cor, relevo e brilho)
   video/       animação do pedido com Remotion
   styles/      estilos por área
 ```
