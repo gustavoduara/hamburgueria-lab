@@ -1,84 +1,54 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import {
-  BoxGeometry,
-  LatheGeometry,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  Vector2,
-  type Group,
-  type Material,
-} from 'three'
-import type { CheeseId } from '../../data/ingredients'
+import { BoxGeometry, LatheGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Vector2, type Group, type Material } from 'three'
+import type { CheeseId, MeatId } from '../../data/ingredients'
+import { LAYER_HEIGHT } from '../../burger/layers'
 import { hashString, seededRandom } from '../../lib/random'
 import { useActivity } from '../activity'
-import { makeNoise2D } from '../geometry'
+import { smoothstep } from '../procedural'
 import { useDetail, type Detail } from '../quality'
-import { makeTexture } from '../textures'
+import { bakeSurface } from '../surfaces/bake'
 import { clamp, easeOutCubic, now } from '../time'
+import { PATTY_H, pattySurface } from './Patty'
 
 export const MELT_TIME = 1.7
 const SIDE = 1.95 // lado da fatia
-const THICK = 0.036
-const RADIUS = 1.02 // borda da carne embaixo do queijo
+const THICK = 0.034
+const GAP = 0.003 // folga para a carne não atravessar o queijo
+const FINE = 0.008 // farelo miúdo da carne, que a fatia cobre sem acompanhar
+const FLAT_LIFT = 0.05 // fatia ainda dura: apoiada só nos calombos mais altos
+const STACKED = THICK + GAP - LAYER_HEIGHT.cheese // a segunda fatia deita sobre a primeira
 
-type Look = { color: string; roughness: number; spots: boolean }
+type Look = { color: string; clearcoat: number }
 
 const looks: Record<CheeseId, Look> = {
-  cheddar: { color: '#ec7806', roughness: 0.32, spots: false },
-  prato: { color: '#f2b61c', roughness: 0.34, spots: false },
-  mucarela: { color: '#ecdfbc', roughness: 0.4, spots: false },
-  provolone: { color: '#e9bf62', roughness: 0.38, spots: true },
-}
-
-// Textura leve: variação de tom e, no provolone, manchinhas gratinadas.
-function cheeseTexture(id: CheeseId) {
-  const look = looks[id]
-  return makeTexture(`queijo-${id}`, 256, 256, (ctx, w, h) => {
-    const rand = seededRandom(hashString(id))
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, w, h)
-    for (let i = 0; i < 160; i++) {
-      const x = rand() * w
-      const y = rand() * h
-      const r = 6 + rand() * 18
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-      g.addColorStop(0, rand() > 0.5 ? 'rgba(255,255,255,0.5)' : 'rgba(200,170,120,0.18)')
-      g.addColorStop(1, 'rgba(255,255,255,0)')
-      ctx.fillStyle = g
-      ctx.fillRect(x - r, y - r, r * 2, r * 2)
-    }
-    if (look.spots) {
-      for (let i = 0; i < 26; i++) {
-        const x = rand() * w
-        const y = rand() * h
-        const r = 4 + rand() * 12
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-        g.addColorStop(0, 'rgba(170, 100, 40, 0.75)')
-        g.addColorStop(1, 'rgba(170, 100, 40, 0)')
-        ctx.fillStyle = g
-        ctx.fillRect(x - r, y - r, r * 2, r * 2)
-      }
-    }
-  })
+  cheddar: { color: '#f2921c', clearcoat: 0.55 },
+  prato: { color: '#f5bf34', clearcoat: 0.5 },
+  mucarela: { color: '#f2e7cb', clearcoat: 0.45 },
+  provolone: { color: '#eec877', clearcoat: 0.4 },
 }
 
 const materials = new Map<string, Material>()
 function cheeseMaterial(id: CheeseId, detail: Detail) {
-  const key = `${id}-${detail.physical}`
+  const size = detail.mode === 'leve' ? 256 : 512
+  const key = `${id}-${detail.physical}-${size}`
   let material = materials.get(key)
   if (!material) {
     const look = looks[id]
+    const surface = bakeSurface('queijo', [id], size)
     const common = {
       color: look.color,
-      map: cheeseTexture(id),
-      roughness: look.roughness,
+      map: surface.map,
+      bumpMap: surface.bump,
+      bumpScale: 1.5,
+      roughnessMap: surface.rough,
+      roughness: 1,
       // um pouco de luz própria imita a luz que atravessa o queijo derretido
       emissive: look.color,
       emissiveIntensity: 0.05,
     }
     material = detail.physical
-      ? new MeshPhysicalMaterial({ ...common, clearcoat: 0.4, clearcoatRoughness: 0.35 })
+      ? new MeshPhysicalMaterial({ ...common, clearcoat: look.clearcoat, clearcoatRoughness: 0.14 })
       : new MeshStandardMaterial(common)
     materials.set(key, material)
   }
@@ -98,52 +68,172 @@ const dripGeometry = new LatheGeometry(
   10,
 )
 
+// O que está embaixo da fatia: a carne (com o relevo de verdade) ou, sem carne, o miolo do pão.
+type Under = {
+  rim: (psi: number) => number // quanto a borda avança em cada ângulo
+  lump: (x: number, z: number) => number
+  crumble: (x: number, y: number, z: number) => number
+  edge: number // onde a face de cima começa a curvar
+  bend: number // raio da curva da borda
+  drop: number // até onde a aba desce pela lateral
+  dome: (r: number) => number // altura da face de cima, a partir da base da fatia
+  height: number // altura da peça de baixo (o relevo é calculado no espaço dela)
+}
+
+const BUN_UNDER: Under = {
+  rim: () => 1,
+  lump: () => 0,
+  crumble: () => 0,
+  edge: 0.9,
+  bend: 0.1,
+  drop: 0.3,
+  dome: (r) => 0.004 * (1 - Math.min(1, r / 0.95) ** 2),
+  height: 0,
+}
+
+function underFor(meat: string | undefined): Under {
+  if (!meat) return BUN_UNDER
+  return {
+    ...pattySurface(meat as MeatId),
+    edge: 0.93,
+    bend: 0.11,
+    drop: 0.24,
+    dome: (r) => -0.005 + 0.012 * (1 - Math.min(1, r / 0.95) ** 2),
+    height: PATTY_H,
+  }
+}
+
+// Quanto cada direção encolhe quando a fatia quadrada derrete e arredonda as pontas.
+function roundFactor(x: number, z: number) {
+  const r = Math.hypot(x, z)
+  if (r < 1e-6) return 1
+  const c = Math.abs(x) / r
+  const s = Math.abs(z) / r
+  return (c ** 4 + s ** 4) ** -0.25 * Math.max(c, s)
+}
+
 type Props = {
   variant: string
   order?: number // segunda fatia na mesma carne fica girada, para as pontas não coincidirem
   meltFrom: number | null // quando começa a derreter; null = já derretido
+  under?: string // a carne embaixo (sem carne, a fatia fica sobre o pão)
 }
 
-// Fatia quadrada que amolece: as pontas caem pela borda da carne e soltam pingos.
-export function Cheese({ variant, order = 0, meltFrom }: Props) {
+// Fatia que amolece: as pontas arredondam, dobram pela borda e grudam na lateral da carne,
+// assentando nos calombos; no fim, pingos escorrem das abas.
+export function Cheese({ variant, order = 0, meltFrom, under }: Props) {
   const id = (variant in looks ? variant : 'cheddar') as CheeseId
   const detail = useDetail()
   const activity = useActivity()
-  const segments = detail.physical ? 30 : 18
+  const segments = detail.physical ? 44 : 22
   const geometry = useMemo(() => new BoxGeometry(SIDE, THICK, SIDE, segments, 1, segments), [segments])
   const base = useMemo(() => Float32Array.from(geometry.getAttribute('position').array), [geometry])
-  const noise = useMemo(() => makeNoise2D(hashString(`${variant}-${order}`)), [variant, order])
+  const rounding = useMemo(() => {
+    const factors = new Float32Array(base.length / 3)
+    for (let i = 0; i < factors.length; i++) factors[i] = roundFactor(base[i * 3], base[i * 3 + 2])
+    return factors
+  }, [base])
+  const surface = useMemo(() => underFor(under), [under])
   const drips = useRef<Group>(null)
   const last = useRef(-1)
   const angle = Math.PI / 4 + order * 0.45 + (hashString(variant) % 100) / 400
 
-  // pingos nas quatro pontas, cada um com seu comprimento
+  // pingos: um na ponta de cada aba e alguns menores ao lado
   const dripSpecs = useMemo(() => {
     const rand = seededRandom(hashString(`${variant}-gotas-${order}`))
-    return [0, 1, 2, 3].map((k) => {
+    return [0, 1, 2, 3].flatMap((k) => {
       const a = (k * Math.PI) / 2 + Math.PI / 4
-      const corner = Math.hypot(SIDE / 2, SIDE / 2)
-      return { x: Math.cos(a) * corner, z: Math.sin(a) * corner, length: 0.1 + rand() * 0.16, width: 0.03 + rand() * 0.018 }
+      const side = a + (rand() > 0.5 ? 1 : -1) * (0.16 + rand() * 0.08)
+      const edge = (t: number) => SIDE / 2 / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t)))
+      return [
+        { x: Math.cos(a) * edge(a), z: Math.sin(a) * edge(a), length: 0.08 + rand() * 0.14, width: 0.03 + rand() * 0.014 },
+        { x: Math.cos(side) * edge(side), z: Math.sin(side) * edge(side), length: 0.04 + rand() * 0.08, width: 0.022 + rand() * 0.01 },
+      ]
     })
   }, [variant, order])
 
   useEffect(() => () => geometry.dispose(), [geometry])
 
+  // trocou a carne embaixo: o queijo se acomoda de novo no formato novo
+  useEffect(() => {
+    last.current = -1
+    activity.wake(0.3)
+  }, [surface, activity])
+
+  const ca = Math.cos(angle)
+  const sa = Math.sin(angle)
+  const point: [number, number, number] = [0, 0, 0]
+
+  // Onde fica um ponto da fatia (x0, z0 no quadrado original) com o derretimento m.
+  // "outer" diz se é a face de cima (1) ou a de baixo (0).
+  function place(x0: number, z0: number, round: number, outer: boolean, m: number) {
+    const k = 1 + (round - 1) * 0.55 * m
+    const x = x0 * k
+    const z = z0 * k
+    const r = Math.hypot(x, z)
+    const dx = r > 1e-6 ? x / r : 0
+    const dz = r > 1e-6 ? z / r : 0
+    // direção no espaço da carne (a fatia está girada sobre ela)
+    const wx = dx * ca + dz * sa
+    const wz = -dx * sa + dz * ca
+    const rim = surface.rim(Math.atan2(wx, wz))
+    const lift = order * STACKED
+    const r0 = surface.edge * rim
+    // dura no começo, a curva da dobra é larga; derretida, abraça a borda
+    const rho = (surface.bend * rim + order * (THICK + GAP)) / Math.max(m, 0.04)
+    const s = r - r0
+    let rb = r
+    let yb = lift + FLAT_LIFT + (surface.dome(r / rim) - FLAT_LIFT) * m
+    let theta = 0
+    let pile = 0
+    if (s > 0) {
+      const edgeY = lift + FLAT_LIFT + (surface.dome(surface.edge) - FLAT_LIFT) * m
+      const arc = (rho * Math.PI) / 2
+      if (s < arc) {
+        theta = s / rho
+        rb = r0 + rho * Math.sin(theta)
+        yb = edgeY - rho * (1 - Math.cos(theta))
+      } else {
+        theta = Math.PI / 2
+        rb = r0 + rho
+        yb = edgeY - rho - (s - arc)
+      }
+      // comprida demais para a lateral: o excesso se acumula embaixo, mais grosso
+      if (yb < -surface.drop) {
+        pile = -surface.drop - yb
+        yb = -surface.drop
+        rb += pile * 0.45
+      }
+    }
+    const sn = Math.sin(theta)
+    const cs = Math.cos(theta)
+    // derretida, a fatia assenta no relevo da carne (por cima e pela lateral)
+    let bump = 0
+    if (m > 0 && surface.height) {
+      const px = wx * rb
+      const pz = wz * rb
+      const lump = surface.lump(px, pz)
+      const py = surface.height + (s > 0 ? yb - lift : surface.dome(r / rim) + lump)
+      const amount = surface.crumble(px, py, pz)
+      const e = smoothstep(0.72, 0.98, rb)
+      const len = Math.hypot(e, 1 - e) || 1
+      bump = m * (lump * cs + amount * ((e / len) * sn + 0.7 * ((1 - e) / len) * cs))
+    }
+    // fica mais fina onde esticou na dobra e mais grossa onde acumulou
+    const thick = THICK * (1 - 0.15 * m * Math.sin(2 * theta)) + pile * 0.5
+    const off = GAP + FINE + bump + (outer ? thick : 0)
+    point[0] = dx * (rb + sn * off)
+    point[1] = yb + cs * off
+    point[2] = dz * (rb + sn * off)
+    return point
+  }
+
   // Deforma a fatia conforme derrete (m de 0 a 1).
   function shape(m: number) {
     const position = geometry.getAttribute('position')
     for (let i = 0; i < position.count; i++) {
-      const x0 = base[i * 3]
-      const y0 = base[i * 3 + 1]
-      const z0 = base[i * 3 + 2]
-      const r = Math.hypot(x0, z0)
-      const over = Math.max(0, r - RADIUS)
-      // passa da borda: dobra para baixo e encosta na lateral da carne
-      const pull = r > 1e-5 ? (r - over * 0.55 * m) / r : 1
-      const droop = Math.max(-0.32, -m * over ** 1.35 * 1.6)
-      const sag = -m * 0.01 * (1 - Math.min(1, r))
-      const ripple = (noise(x0 * 3.2 + 7, z0 * 3.2 + 7) - 0.5) * 0.022 * m
-      position.setXYZ(i, x0 * pull, y0 + THICK / 2 + droop + sag + ripple, z0 * pull)
+      const p = place(base[i * 3], base[i * 3 + 2], rounding[i], base[i * 3 + 1] > 0, m)
+      position.setXYZ(i, p[0], p[1], p[2])
     }
     position.needsUpdate = true
     geometry.computeVertexNormals()
@@ -158,12 +248,12 @@ export function Cheese({ variant, order = 0, meltFrom }: Props) {
     shape(m)
     const group = drips.current
     if (group) {
-      const grow = clamp((m - 0.45) / 0.55)
+      const grow = clamp((m - 0.5) / 0.5)
       group.children.forEach((drip, k) => {
         const spec = dripSpecs[k]
-        const over = Math.hypot(SIDE / 2, SIDE / 2) - RADIUS
-        const pull = 1 - (over * 0.55 * m) / Math.hypot(SIDE / 2, SIDE / 2)
-        drip.position.set(spec.x * pull, THICK / 2 + Math.max(-0.32, -m * over ** 1.35 * 1.6) + 0.01, spec.z * pull)
+        const p = place(spec.x, spec.z, roundFactor(spec.x, spec.z), true, m)
+        // nasce um pouco para dentro da aba, para não ficar solto
+        drip.position.set(p[0], p[1] + 0.012, p[2])
         drip.scale.set(spec.width, Math.max(0.0001, spec.length * grow), spec.width)
         drip.visible = grow > 0.01
       })

@@ -35,7 +35,7 @@ export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props)
     case 'patty':
       return <Patty variant={layer.variant} />
     case 'cheese':
-      return <Cheese variant={layer.variant} order={order} meltFrom={meltFrom} />
+      return <Cheese variant={layer.variant} order={order} meltFrom={meltFrom} under={layer.under} />
     case 'lettuce':
       return <Lettuce id={layer.id} />
     case 'tomato':

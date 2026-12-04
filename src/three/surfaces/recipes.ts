@@ -1,4 +1,5 @@
 import { crumbField, crustField } from '../ingredients/bunTextures'
+import { cheeseField } from '../ingredients/cheeseTextures'
 import { meatFaceField, meatSideField } from '../ingredients/meatTextures'
 import { woodField } from '../scene/kitchenTextures'
 import type { SurfaceFn } from './fill'
@@ -11,6 +12,7 @@ export const recipes = {
   'carne-face': meatFaceField,
   'carne-lado': meatSideField,
   madeira: woodField,
+  queijo: cheeseField,
 } satisfies Record<string, (...args: never[]) => SurfaceFn>
 
 export type RecipeName = keyof typeof recipes

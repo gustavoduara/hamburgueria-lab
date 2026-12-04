@@ -53,27 +53,52 @@ const sideProfile: Profile = (t) => {
 const bottomProfile: Profile = (t) => [t * 0.96, 0.012]
 const topProfile: Profile = (t) => [(1 - t) * 0.95, PATTY_H - 0.005 + 0.012 * (1 - (1 - t) ** 2)]
 
-function displaceFor(type: MeatId): Displace {
+// Relevo da carne: borda irregular, calombos e farelo. Usado pela malha e pelo queijo.
+function shapeOf(type: MeatId) {
   const seed = hashString(`carne-${type}`)
   const crispy = type === 'frango'
-  const ragged = makeWobble(seed, [
-    [3, 0.022],
-    [5, 0.018],
-    [8, 0.013],
-    [13, 0.011],
-    [21, 0.008],
-    [34, 0.006],
-    [55, 0.004],
-  ])
-  const noise = makeNoise2D(seed)
-  const crumble = makeNoise3D(seed + 3)
-  const [sx, sz] = crispy ? [1.06, 0.95] : [1, 1]
+  return {
+    crispy,
+    ragged: makeWobble(seed, [
+      [3, 0.022],
+      [5, 0.018],
+      [8, 0.013],
+      [13, 0.011],
+      [21, 0.008],
+      [34, 0.006],
+      [55, 0.004],
+    ]),
+    raggedAmp: crispy ? 1.7 : 1,
+    noise: makeNoise2D(seed),
+    lumpAmp: crispy ? 0.05 : 0.032,
+    crumble: makeNoise3D(seed + 3),
+    crumbleAmp: crispy ? 0.07 : 0.05,
+    stretch: (crispy ? [1.06, 0.95] : [1, 1]) as [number, number],
+  }
+}
+
+// A carne vista de fora, com o mesmo relevo da malha: o queijo derrete por cima assentando
+// nos calombos e dobra rente à lateral, em vez de atravessar ou flutuar.
+export function pattySurface(type: MeatId) {
+  const s = shapeOf(type)
+  const [sx, sz] = s.stretch
+  return {
+    // quanto a borda avança em cada ângulo (1 = perfil sem deformação)
+    rim: (psi: number) => (1 + s.ragged(psi) * s.raggedAmp) / Math.hypot(Math.sin(psi) / sx, Math.cos(psi) / sz),
+    lump: (x: number, z: number) => (s.noise(x * 2.8 + 10, z * 2.8 + 10) - 0.5) * s.lumpAmp,
+    crumble: (x: number, y: number, z: number) => s.crumble(x * 6, y * 6, z * 6, 3) * s.crumbleAmp,
+  }
+}
+
+function displaceFor(type: MeatId): Displace {
+  const { ragged, raggedAmp, noise, lumpAmp, crumble, crumbleAmp, stretch } = shapeOf(type)
+  const [sx, sz] = stretch
   return (p, phi) => {
-    const k = 1 + ragged(phi) * (crispy ? 1.7 : 1)
+    const k = 1 + ragged(phi) * raggedAmp
     p.x *= k * sx
     p.z *= k * sz
     const lump = noise(p.x * 2.8 + 10, p.z * 2.8 + 10) - 0.5
-    p.y += lump * (crispy ? 0.05 : 0.032) * (p.y > PATTY_H / 2 ? 1 : -0.5)
+    p.y += lump * lumpAmp * (p.y > PATTY_H / 2 ? 1 : -0.5)
     // Relevo de carne moída: calombos em 3D, para fora na borda e para cima/baixo nas faces.
     // Depende só da posição, então a lateral e as faces continuam coladas na emenda.
     const r = Math.hypot(p.x, p.z) || 1
@@ -86,7 +111,7 @@ function displaceFor(type: MeatId): Displace {
     dx /= len
     dy /= len
     dz /= len
-    const amount = crumble(p.x * 6, p.y * 6, p.z * 6, 3) * (crispy ? 0.07 : 0.05) + crumble(p.x * 19, p.y * 19, p.z * 19, 2) * 0.018
+    const amount = crumble(p.x * 6, p.y * 6, p.z * 6, 3) * crumbleAmp + crumble(p.x * 19, p.y * 19, p.z * 19, 2) * 0.018
     p.x += dx * amount
     p.y += dy * amount * 0.7
     p.z += dz * amount

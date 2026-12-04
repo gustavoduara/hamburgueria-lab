@@ -37,6 +37,7 @@ export type Layer = {
   height: number
   step: StepId
   patty?: number
+  under?: string // queijo: a carne embaixo, para derreter acompanhando o formato dela
 }
 
 // Altura de cada camada, em unidades do 3D (o pão tem raio 1).
@@ -102,7 +103,7 @@ export function layersOf(config: BurgerConfig, { withTop = false }: Options = {}
     })
     for (const id of config.cheeses) {
       const cheese = findCheese(id)
-      add({ id: `cheese-${id}-${i}`, kind: 'cheese', variant: id, name: cheese.name, color: cheese.color, step: 'queijo', patty: i })
+      add({ id: `cheese-${id}-${i}`, kind: 'cheese', variant: id, name: cheese.name, color: cheese.color, step: 'queijo', patty: i, under: meat!.id })
     }
   }
 
