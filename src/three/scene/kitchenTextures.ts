@@ -1,6 +1,7 @@
 import { drawMark, drawWordmark } from '../../brand/drawLogo'
 import { seededRandom } from '../../lib/random'
-import { makeTexture } from '../textures'
+import { blurCanvas, makeTexture } from '../textures'
+import { fbm, mix, rgb, smoothstep, surfaceTextures, valueNoise } from '../procedural'
 
 export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -63,6 +64,43 @@ export const counterTexture = () =>
 export const boardTexture = () =>
   makeTexture('tabua', 512, 512, (ctx, w, h) => drawPlanks(ctx, w, h, ['#d9a66b', '#cf9a5e', '#ddb077', '#d29f63'], 21))
 
+// Madeira de verdade feita pixel a pixel: tábuas com veios que ondulam, fibras finas,
+// poros, emendas fundas e o brilho do óleo variando. Sai cor, relevo e aspereza juntos.
+export function woodSurface(kind: 'bancada' | 'tabua', size: number) {
+  const light = rgb(kind === 'tabua' ? '#dcae74' : '#c18c55')
+  const dark = rgb(kind === 'tabua' ? '#a8733f' : '#8a5a2f')
+  const planks = kind === 'tabua' ? 4 : 5
+  const seed = kind === 'tabua' ? 21 : 7
+  return surfaceTextures(
+    `madeira-${kind}`,
+    size,
+    (u, v) => {
+      const pv = v * planks
+      const row = Math.floor(pv)
+      const inRow = pv - row
+      const tone = valueNoise(row * 3.1, 0.5, 64, seed) // cada tábua com o seu tom
+      // veios: linhas ao longo da tábua, empurradas por um ruído grande
+      const warp = fbm(u, v, 3, 4, seed + row) * 1.4
+      const grain = (inRow * 6 + warp * 2.2 + tone * 5) % 1
+      const line = smoothstep(0.82, 0.97, grain) + smoothstep(0.12, 0.02, grain) * 0.6
+      const fiber = valueNoise(u * 96, v * 1600, 1600, seed + 3) // fibras compridas e finas
+      const pore = smoothstep(0.78, 0.92, valueNoise(u * 380, v * 2400, 2400, seed + 5))
+      const blotch = fbm(u, v, 5, 3, seed + 9)
+      let t = 0.35 + tone * 0.35 + line * 0.35 + (fiber - 0.5) * 0.25 + (blotch - 0.5) * 0.3
+      t = Math.min(1, Math.max(0, t))
+      const seam = smoothstep(0.035, 0.0, inRow) + smoothstep(0.965, 1, inRow)
+      const c = [mix(light[0], dark[0], t), mix(light[1], dark[1], t), mix(light[2], dark[2], t)] as [number, number, number]
+      const shade = 1 - seam * 0.55 - pore * 0.12
+      return {
+        color: [c[0] * shade, c[1] * shade, c[2] * shade],
+        height: 0.6 - line * 0.18 - pore * 0.2 - seam * 0.6 + (fiber - 0.5) * 0.12,
+        rough: 0.55 + line * 0.15 + (blotch - 0.5) * 0.3 + seam * 0.2,
+      }
+    },
+    kind === 'bancada' ? [6, 2] : undefined,
+  )
+}
+
 // Azulejos de metrô, assentados em fileiras desencontradas.
 export const tileTexture = () =>
   makeTexture(
@@ -99,6 +137,8 @@ export const tileTexture = () =>
           ctx.stroke()
         }
       }
+      // a parede fica fora de foco, como numa foto com o burger em destaque
+      blurCanvas(ctx, w, h, 3)
     },
     { repeat: [8, 2.4] },
   )
@@ -127,6 +167,7 @@ export const signTexture = () =>
     ctx.stroke()
     drawMark(ctx, 62, 50, 220)
     drawWordmark(ctx, 318, 78, 160, '#fbf3e4')
+    blurCanvas(ctx, w, h, 2, false)
   })
 
 // Sombra redonda e macia, usada debaixo da tábua.

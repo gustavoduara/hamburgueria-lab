@@ -1,22 +1,28 @@
 import { useMemo } from 'react'
+import { useDetail } from '../quality'
 import { MeshStandardMaterial } from 'three'
 import { BOARD_HEIGHT, BOARD_RADIUS, WALL_Z } from '../constants'
-import { blobTexture, boardTexture, counterTexture, signTexture, tileTexture, wallShadeTexture } from './kitchenTextures'
+import { blobTexture, signTexture, tileTexture, wallShadeTexture, woodSurface } from './kitchenTextures'
 
 // Bancada de madeira, parede de azulejos com a placa da casa e a tábua onde o burger é montado.
 export default function Kitchen({ shadows }: { shadows: boolean }) {
+  const detail = useDetail()
+  const size = detail.mode === 'leve' ? 256 : 512
   const board = useMemo(() => {
-    const top = new MeshStandardMaterial({ map: boardTexture(), roughness: 0.72 })
-    const side = new MeshStandardMaterial({ color: '#b8834d', roughness: 0.8 })
+    const wood = woodSurface('tabua', size)
+    const top = new MeshStandardMaterial({ map: wood.map, bumpMap: wood.bump, bumpScale: 3, roughnessMap: wood.rough, roughness: 1 })
+    const side = new MeshStandardMaterial({ color: '#a9743f', roughness: 0.75 })
     return [side, top, side]
-  }, [])
+  }, [size])
+  const counter = useMemo(() => woodSurface('bancada', size), [size])
 
   return (
     <group>
       {/* bancada */}
-      <mesh position={[2, -0.3, 0.2]} receiveShadow={shadows}>
-        <boxGeometry args={[30, 0.6, 7.2]} />
-        <meshStandardMaterial map={counterTexture()} roughness={0.78} />
+      {/* vai até a parede, sem fresta entre a bancada e os azulejos */}
+      <mesh position={[2, -0.3, -0.2]} receiveShadow={shadows}>
+        <boxGeometry args={[30, 0.6, 9.6]} />
+        <meshStandardMaterial map={counter.map} bumpMap={counter.bump} bumpScale={4} roughnessMap={counter.rough} roughness={1} />
       </mesh>
 
       {/* parede */}

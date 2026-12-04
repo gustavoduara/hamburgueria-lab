@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Vector3 } from 'three'
+import { NeutralToneMapping, Vector3 } from 'three'
 import type { Layer } from '../burger/layers'
 import type { WrapId } from '../data/ingredients'
 import { useReducedMotion } from '../lib/motionPreference'
@@ -261,7 +261,10 @@ export default function Stage3D({
         gl={{ antialias: !light, powerPreference: 'high-performance' }}
         style={{ touchAction: 'pan-y' }}
         onCreated={({ gl }) => {
-          gl.toneMappingExposure = 1.05
+          // Tom neutro (Khronos PBR Neutral): mantém a cor real do alimento, sem amarelar
+          // nem lavar os vermelhos, do jeito que a câmera de foto de comida faria.
+          gl.toneMapping = NeutralToneMapping
+          gl.toneMappingExposure = 1
           gl.domElement.addEventListener('webglcontextlost', (event) => {
             event.preventDefault()
             // ao sair da página o contexto também é solto; isso não é falha

@@ -202,3 +202,12 @@
   font-weight: 650;
   text-align: center;
 }
+
+/* vinheta leve, como a borda escura de uma foto de estúdio */
+.stage3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgb(28 16 8 / 0.3) 100%);
+  pointer-events: none;
+}

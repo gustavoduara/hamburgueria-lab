@@ -34,6 +34,36 @@ export function makeTexture(
   return texture
 }
 
+// Desfoque de "foto com fundo fora de foco": reduz e amplia o desenho várias vezes.
+// O padrão é repetido em volta antes de desfocar, para a textura continuar sem emenda.
+export function blurCanvas(ctx: CanvasRenderingContext2D, w: number, h: number, steps: number, tile = true) {
+  const pad = tile ? 3 : 1
+  let source = document.createElement('canvas')
+  source.width = w * pad
+  source.height = h * pad
+  const sctx = source.getContext('2d')!
+  if (tile) for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) sctx.drawImage(ctx.canvas, x * w, y * h)
+  else sctx.drawImage(ctx.canvas, 0, 0)
+  let width = source.width
+  let height = source.height
+  for (let i = 0; i < steps; i++) {
+    const next = document.createElement('canvas')
+    width = Math.max(4, Math.round(width / 2))
+    height = Math.max(4, Math.round(height / 2))
+    next.width = width
+    next.height = height
+    const nctx = next.getContext('2d')!
+    nctx.imageSmoothingQuality = 'high'
+    nctx.drawImage(source, 0, 0, width, height)
+    source = next
+  }
+  ctx.clearRect(0, 0, w, h)
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  if (tile) ctx.drawImage(source, width / 3, height / 3, width / 3, height / 3, 0, 0, w, h)
+  else ctx.drawImage(source, 0, 0, w, h)
+}
+
 // Variação de cor em hexadecimal, para manchas e veios.
 export function shade(hex: string, amount: number) {
   const value = parseInt(hex.slice(1), 16)
