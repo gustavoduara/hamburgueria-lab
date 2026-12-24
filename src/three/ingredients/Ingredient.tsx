@@ -5,6 +5,7 @@ import { Cheese } from './Cheese'
 import { Patty } from './Patty'
 import { Lettuce, Onion, Pickles, Tomato } from './Salads'
 import { Bacon, Egg, Jalapeno, OnionRings } from './Extras'
+import { Corn } from './Corn'
 import { Sauce } from './Sauce'
 
 // Peça provisória para as camadas que ainda não ganharam forma própria.
@@ -52,6 +53,8 @@ export default function Ingredient({ layer, meltFrom = null, order = 0 }: Props)
       return <OnionRings id={layer.id} />
     case 'jalapeno':
       return <Jalapeno id={layer.id} />
+    case 'corn':
+      return <Corn id={layer.id} />
     case 'sauce':
       return <Sauce variant={layer.variant} id={layer.id} pourAt={meltFrom} />
     default:

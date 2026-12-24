@@ -17,6 +17,7 @@ const minHeight: Partial<Record<LayerKind, number>> = {
   sauce: 6,
   pickles: 8,
   jalapeno: 8,
+  corn: 10,
   onion: 8,
 }
 
@@ -299,6 +300,23 @@ function Jalapeno({ top, bottom, layer }: Box) {
   )
 }
 
+function Corn({ top, bottom, rand }: Box) {
+  const h = bottom - top
+  return (
+    <g>
+      {Array.from({ length: 22 }, (_, i) => {
+        const x = 34 + i * 9.1 + rand() * 3
+        const y = top + h * (0.3 + rand() * 0.45)
+        return rand() < 0.62 ? (
+          <rect key={i} x={x - 4.5} y={y - 4} width={9} height={8} rx={3} fill="#f6c62f" {...outline} strokeWidth={1.4} />
+        ) : (
+          <circle key={i} cx={x} cy={y} r={4.4} fill="#7fb03c" {...outline} strokeWidth={1.4} />
+        )
+      })}
+    </g>
+  )
+}
+
 function Onion(box: Box) {
   return (
     <Capsules
@@ -330,6 +348,7 @@ const drawers: Record<LayerKind, (box: Box) => ReactNode> = {
   egg: Egg,
   rings: Rings,
   jalapeno: Jalapeno,
+  corn: Corn,
 }
 
 type Props = {

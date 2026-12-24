@@ -23,6 +23,7 @@ export type LayerKind =
   | 'egg'
   | 'rings'
   | 'jalapeno'
+  | 'corn'
   | 'sauce'
   | 'bun-top'
 
@@ -53,8 +54,18 @@ export const LAYER_HEIGHT: Record<LayerKind, number> = {
   egg: 0.13,
   rings: 0.16,
   jalapeno: 0.06,
+  corn: 0.09,
   sauce: 0.04,
   'bun-top': 0.74,
+}
+
+// O pão de xis é prensado: mais baixo e mais largo que os outros.
+export const PRESSED = { wide: 1.07, top: 0.56, bottom: 0.7 }
+export const isPressed = (variant: string) => variant.split(':')[0] === 'xis'
+
+export function layerHeight(kind: LayerKind, variant: string) {
+  const press = isPressed(variant) ? (kind === 'bun-top' ? PRESSED.top : kind === 'bun-bottom' ? PRESSED.bottom : 1) : 1
+  return LAYER_HEIGHT[kind] * press
 }
 
 const toppingKind: Record<ToppingId, LayerKind> = {
@@ -66,13 +77,14 @@ const toppingKind: Record<ToppingId, LayerKind> = {
   ovo: 'egg',
   onion: 'rings',
   jalapeno: 'jalapeno',
+  milho: 'corn',
 }
 
 type Options = { withTop?: boolean }
 
 export function layersOf(config: BurgerConfig, { withTop = false }: Options = {}): Layer[] {
   const layers: Layer[] = []
-  const add = (layer: Omit<Layer, 'height'>) => layers.push({ ...layer, height: LAYER_HEIGHT[layer.kind] })
+  const add = (layer: Omit<Layer, 'height'>) => layers.push({ ...layer, height: layerHeight(layer.kind, layer.variant) })
   const bun = findBun(config.bun)
   const meat = findMeat(config.meat)
 

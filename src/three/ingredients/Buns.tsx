@@ -27,6 +27,7 @@ import { useActivity } from '../activity'
 import { makeTexture } from '../textures'
 import { drawMark } from '../../brand/drawLogo'
 import { palette } from '../../house'
+import { isPressed, PRESSED } from '../../burger/layers'
 import { makeNoise3D } from '../procedural'
 import { bakeSurface } from '../surfaces/bake'
 import { BOTTOM_H, TOP_H, bottomProfile, crumbProfile, topProfile } from './bunShapes'
@@ -48,6 +49,8 @@ const looks: Record<BunId, Look> = {
   australiano: { top: '#2f170c', mid: '#4a2a17', band: '#764528', crumb: '#c4966a', roughness: 0.52, clearcoat: 0.2, topping: 'fuba', seed: '#e2c287' },
   carvao: { top: '#100d0c', mid: '#1c1816', band: '#36302c', crumb: '#5a514b', roughness: 0.4, clearcoat: 0.38, topping: 'gergelim', seed: '#f1e6cf' },
   batata: { top: '#c07f1c', mid: '#dfa23a', band: '#f4d27e', crumb: '#f9e4b0', roughness: 0.55, clearcoat: 0.15, topping: null, seed: '#ffffff' },
+  // prensado: dourado de chapa em cima, claro e fosco no resto
+  xis: { top: '#a8662a', mid: '#d3a05a', band: '#f0d6a2', crumb: '#f9ebca', roughness: 0.6, clearcoat: 0.08, topping: null, seed: '#ffffff' },
 }
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -240,7 +243,7 @@ const flagGeometry = new PlaneGeometry(0.42, 0.29)
 const stickMaterial = new MeshStandardMaterial({ color: '#d8b07a', roughness: 0.7 })
 let flagMaterial: MeshStandardMaterial | null = null
 
-function Flag() {
+function Flag({ top }: { top: number }) {
   const group = useRef<Group>(null)
   const activity = useActivity()
   const born = useMemo(() => now(), [])
@@ -251,7 +254,7 @@ function Flag() {
     group.current?.scale.setScalar(Math.max(0.0001, easeOutBack(k, 2.2)))
   })
   return (
-    <group ref={group} position={[0.22, TOP_H - 0.12, 0.08]} rotation={[0, 0.5, 0.06]}>
+    <group ref={group} position={[0.22, top - 0.12, 0.08]} rotation={[0, 0.5, 0.06]}>
       <mesh geometry={stickGeometry} material={stickMaterial} position-y={0.36} dispose={null} />
       <mesh geometry={flagGeometry} material={flagMaterial} position={[0.22, 0.72, 0]} dispose={null} />
     </group>
@@ -271,13 +274,16 @@ export function BunTop({ variant }: { variant: string }) {
       }),
     [id, detail.segments, displace],
   )
+  const pressed = isPressed(variant)
   const topping = useMemo(() => toppingMesh(id, detail, topProfile, displace), [id, detail, displace])
 
   return (
     <group>
-      <mesh geometry={geometry} material={crustMaterial(id, detail, 'top')} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
-      {topping && <primitive object={topping} dispose={null} />}
-      {variant.includes('bandeira') && <Flag />}
+      <group scale={pressed ? [PRESSED.wide, PRESSED.top, PRESSED.wide] : 1}>
+        <mesh geometry={geometry} material={crustMaterial(id, detail, 'top')} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
+        {topping && <primitive object={topping} dispose={null} />}
+      </group>
+      {variant.includes('bandeira') && <Flag top={pressed ? TOP_H * PRESSED.top : TOP_H} />}
     </group>
   )
 }
@@ -309,7 +315,7 @@ export function BunBottom({ variant }: { variant: string }) {
   })
 
   return (
-    <group>
+    <group scale={isPressed(variant) ? [PRESSED.wide, PRESSED.bottom, PRESSED.wide] : 1}>
       <mesh geometry={crust} material={crustMaterial(id, detail, 'bottom')} castShadow={detail.shadows} receiveShadow={detail.shadows} dispose={null} />
       <mesh geometry={crumb} material={crumbMaterial} receiveShadow={detail.shadows} dispose={null} />
     </group>

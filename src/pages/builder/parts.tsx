@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon'
-import { LAYER_HEIGHT, type Layer, type LayerKind } from '../../burger/layers'
+import { layerHeight, type Layer, type LayerKind } from '../../burger/layers'
 
 // Camada de exemplo para desenhar a amostra de cada opção.
 export function sample(kind: LayerKind, variant: string, color: string): Layer {
-  return { id: `amostra-${kind}-${variant}`, kind, variant, color, name: '', height: LAYER_HEIGHT[kind], step: 'pao' }
+  return { id: `amostra-${kind}-${variant}`, kind, variant, color, name: '', height: layerHeight(kind, variant), step: 'pao' }
 }
 
 type OptionCardProps = {

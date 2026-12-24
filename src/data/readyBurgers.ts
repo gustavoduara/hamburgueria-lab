@@ -104,6 +104,21 @@ const defaults: HouseBurger[] = [
       flag: true,
     },
   },
+  {
+    id: 'xis-da-serra',
+    name: 'Xis da Serra',
+    description: 'Pão grande prensado, blend, muçarela, ovo, milho, ervilha, alface e tomate. Come com as duas mãos.',
+    tags: ['Do Sul'],
+    recipe: {
+      bun: 'xis',
+      meat: 'blend',
+      doneness: 'bem',
+      cheeses: ['mucarela'],
+      toppings: ['milho', 'ovo', 'tomate', 'alface'],
+      sauces: ['maionese'],
+      flag: true,
+    },
+  },
 ]
 
 export const readyBurgers: ReadyBurger[] = (house.burgers ?? defaults).map(({ recipe, tags = [], ...burger }) => ({

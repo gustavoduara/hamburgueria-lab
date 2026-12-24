@@ -32,6 +32,7 @@ const kindOf: Record<Topping['id'], Parameters<typeof sample>[0]> = {
   ovo: 'egg',
   onion: 'rings',
   jalapeno: 'jalapeno',
+  milho: 'corn',
 }
 
 // "Sem custo: ketchup da casa e mostarda amarela."

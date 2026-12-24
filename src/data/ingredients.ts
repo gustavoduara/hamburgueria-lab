@@ -5,11 +5,11 @@ import { house } from '../house'
 
 export type StepId = 'pao' | 'carne' | 'queijo' | 'extras' | 'molhos' | 'final'
 
-export type BunId = 'brioche' | 'australiano' | 'carvao' | 'batata'
+export type BunId = 'brioche' | 'australiano' | 'carvao' | 'batata' | 'xis'
 export type MeatId = 'blend' | 'costela' | 'frango' | 'vegetal'
 export type Doneness = 'mal' | 'ponto' | 'bem'
 export type CheeseId = 'cheddar' | 'prato' | 'mucarela' | 'provolone'
-export type SaladId = 'alface' | 'tomate' | 'cebola' | 'picles'
+export type SaladId = 'alface' | 'tomate' | 'cebola' | 'picles' | 'milho'
 export type ExtraId = 'bacon' | 'ovo' | 'onion' | 'jalapeno'
 export type ToppingId = SaladId | ExtraId
 export type SauceId = 'ketchup' | 'mostarda' | 'maionese' | 'barbecue' | 'verde'
@@ -81,6 +81,17 @@ const allBuns: Bun[] = [
     color: '#f0bf55',
     crust: '#e9ad3f',
     crumb: '#fbe7b4',
+    seeds: null,
+  },
+  {
+    id: 'xis',
+    name: 'Pão de xis',
+    short: 'Pão de xis',
+    description: 'Grande, macio e prensado na chapa, como nas lancherias do Sul.',
+    price: 600,
+    color: '#dda75f',
+    crust: '#d49a50',
+    crumb: '#f9ebca',
     seeds: null,
   },
 ]
@@ -159,6 +170,7 @@ const allToppings: Topping[] = [
   { id: 'tomate', group: 'salada', max: 1, name: 'Tomate', description: 'Três rodelas maduras.', price: 150, color: '#e2412d' },
   { id: 'cebola', group: 'salada', max: 1, name: 'Cebola roxa', description: 'Anéis finos e crocantes.', price: 100, color: '#8e3b7a' },
   { id: 'picles', group: 'salada', max: 1, name: 'Picles', description: 'Pepino em conserva da casa.', price: 200, color: '#8aa53a' },
+  { id: 'milho', group: 'salada', max: 1, name: 'Milho e ervilha', description: 'Os dois juntos, como manda o xis.', price: 200, color: '#f2c230' },
   { id: 'bacon', group: 'extra', max: 2, name: 'Bacon', description: 'Duas fatias onduladas e crocantes.', price: 500, color: '#b5452e' },
   { id: 'ovo', group: 'extra', max: 1, name: 'Ovo frito', description: 'Gema mole, borda rendada.', price: 350, color: '#ffd34d' },
   { id: 'onion', group: 'extra', max: 1, name: 'Onion rings', description: 'Anéis de cebola empanados.', price: 500, color: '#d9952f' },
@@ -185,6 +197,9 @@ export const wraps: { id: WrapId; name: string; description: string }[] = [
 ]
 
 // Limites de cada etapa. A interface mostra e respeita estes números.
+// "bacon até 2": o que pode ir em mais de uma porção
+const repeatable = toppings.filter((topping) => topping.max > 1).map((topping) => `${topping.name.toLowerCase()} até ${topping.max}`)
+
 export const LIMITS = {
   pattiesMin: 1,
   pattiesMax: 3,
@@ -199,7 +214,7 @@ export const steps: StepInfo[] = [
   { id: 'pao', title: 'Pão', short: 'Pão', rule: 'Escolha 1', required: true },
   { id: 'carne', title: 'Carne', short: 'Carne', rule: `${meats.some((meat) => meat.hasDoneness) ? 'Tipo, ponto' : 'Tipo'} e de 1 a 3 carnes`, required: true },
   { id: 'queijo', title: 'Queijo', short: 'Queijo', rule: 'Até 2 · uma fatia de cada em cada carne', required: false },
-  { id: 'extras', title: 'Saladas e extras', short: 'Saladas', rule: 'Até 6 porções · bacon até 2', required: false },
+  { id: 'extras', title: 'Saladas e extras', short: 'Saladas', rule: [`Até ${LIMITS.toppings} porções`, ...repeatable].join(' · '), required: false },
   { id: 'molhos', title: 'Molhos', short: 'Molhos', rule: 'Até 2', required: false },
   { id: 'final', title: 'Finalização', short: 'Final', rule: 'Do seu jeito', required: false },
 ]
