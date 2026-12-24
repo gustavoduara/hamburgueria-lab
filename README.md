@@ -23,7 +23,7 @@ Site de uma hamburgueria fictícia, a **Empilha**, em que a pessoa monta o próp
 - **Carnes:** grãos de carne moída, crosta selada com gordura brilhando, borda irregular em 3D, marcas de chapa e verniz de suco; a cor muda com o ponto. Frango empanado e burger vegetal têm aparência própria.
 - **Queijo que derrete:** as pontas arredondam, as abas dobram rente à carne e assentam nos calombos, com pingos, brilho de gordura e gratinado no provolone.
 - **Saladas:** alface crespa com nervuras, acolchoado, babados e gotinhas de água; tomate com gel, sementes e pele lustrosa; cebola roxa em anéis de verdade; picles com corte ondulado.
-- **Extras:** bacon frito com faixas de gordura e carne, rugas e bordas tostadas; ovo com clara rendada e gema brilhante; onion rings com empanado em relevo; jalapeño em rodelas ocas, com sementes.
+- **Extras:** bacon frito com faixas de gordura e carne, rugas e bordas tostadas; ovo com clara rendada e gema brilhante; onion rings com empanado em relevo; jalapeño em rodelas ocas, com sementes; milho e ervilha em grãos soltos, para o xis de pão prensado.
 - **Molhos:** fio achatado que engrossa nas curvas, pontas arredondadas, brilho próprio de cada molho e o filete caindo da bisnaga enquanto ela aperta.
 
 Como é feito: cada superfície é uma conta pixel a pixel (ruídos e células, como as de Voronoi) que devolve a cor, o relevo e o brilho de cada ponto. As contas rodam num worker, em paralelo à página: na hora aparece uma prévia pequena com as cores certas e a versão completa entra no lugar quando fica pronta, sem travar a tela.
@@ -33,7 +33,7 @@ Como é feito: cada superfície é uma conta pixel a pixel (ruídos e células, 
 - Página inicial no estilo de app de entrega: capa, busca, categorias e as seções do cardápio.
 - Burgers da casa que se montam em 3D na página de cada um e podem ser personalizados no montador.
 - Acompanhamentos, bebidas e sobremesas com página própria e opções (tamanho, sabor).
-- Sacola salva no navegador, finalização simulada e confirmação com uma animação feita em **Remotion**: o burger é embrulhado e vai para a sacola de papel, com o resumo ao lado.
+- Sacola salva no navegador, finalização (simulada na Empilha, ou pelo WhatsApp em outras casas) e confirmação com uma animação feita em **Remotion**: o burger é embrulhado e vai para a sacola de papel, com o resumo ao lado.
 - Tela de carregamento com a logo no meio e um círculo de progresso ao trocar de página, abrir um produto, colocar na sacola e enviar o pedido. Ela nunca cobre ingrediente caindo: a montagem só começa depois que a tela some, e ao adicionar à sacola ela espera os ingredientes terminarem de cair.
 - Logo própria: o "e" de "empilha" desenhado como um hambúrguer (pão com gergelim, carne e queijo escorrendo).
 
@@ -41,7 +41,7 @@ Como é feito: cada superfície é uma conta pixel a pixel (ruídos e células, 
 
 - Funciona a partir de 360 px de largura, sem rolagem lateral. No montador, a prévia fica presa no topo enquanto as opções rolam por baixo.
 - O 3D (three.js) e o Remotion ficam em arquivos separados e só são baixados quando necessários. Medidas do build atual (compactado com gzip):
-  - arquivo inicial: ~91 KB
+  - arquivo inicial: ~94 KB
   - 3D: ~274 KB, baixado só no montador e nas páginas dos burgers (o download começa quando a pessoa encosta num link que leva até lá), mais ~6 KB do worker que calcula as texturas
   - animação do pedido (Remotion): ~116 KB, só na confirmação
 - **Modo leve automático:** liga sozinho em aparelhos modestos (pouca memória ou poucos núcleos, ou economia de dados) ou quando o 3D fica abaixo de 28 quadros por segundo. Tira sombras, reflexos, verniz dos materiais e antisserrilhado, usa texturas com metade da resolução e reduz a resolução do desenho 3D e o número de detalhes (sementes, fumaça, voltas das peças). No burger mais pesado (3 carnes, 2 queijos, 6 extras e 2 molhos), o modo leve desenha cerca de 82 mil triângulos por quadro; o completo, cerca de 341 mil, contando a passada da sombra.
@@ -84,6 +84,24 @@ npm run preview   # abre a versão de produção gerada
 
 O build usa caminhos relativos e rotas com `#` (`#/montar`, `#/sacola`), então funciona em hospedagem estática sem configuração de servidor.
 
+## Usar com outro restaurante
+
+O motor (montador, 3D, sacola e finalização) não sabe nada da Empilha. Tudo o que é da casa fica num arquivo só, no formato de [`src/house/types.ts`](src/house/types.ts); o [`src/house/empilha.ts`](src/house/empilha.ts) é o exemplo e a casa padrão. Lá entram:
+
+- nome, textos, logo (a da Empilha ou o nome escrito com um selo), cores, estilo dos cartões (`adesivo`, `reto` ou `suave`) e cor da parede da cozinha 3D;
+- endereço, bairros com taxa (ou "a confirmar") e horários com vários turnos, minutos, madrugada e dias de folga;
+- lanches com preço de cardápio, produtos e os ingredientes do montador (só os que a casa usa, com nome e preço dela);
+- para onde vai o pedido: `simulado` ou `whatsapp`. No WhatsApp, a mensagem sai escrita com itens, bairro, total, pagamento e observação. O endereço é combinado na conversa, e o site não guarda nome nem observação;
+- `demo: true` para propostas: mostra o aviso "não é o site oficial", pede aos buscadores para não listar a página e tira o número da casa do botão.
+
+A variável `CASA` escolhe o arquivo, que pode ficar fora deste repositório:
+
+```bash
+CASA=../minha-casa/casa.ts npm run build -- --outDir ../minha-casa/site
+```
+
+No PowerShell: `$env:CASA = '../minha-casa/casa.ts'; npm run build -- --outDir ../minha-casa/site`. Título, descrição, ícone, cores e manifesto saem com os dados da casa.
+
 ## Tecnologias
 
 - [Vite](https://vite.dev/), [React 19](https://react.dev/) e TypeScript
@@ -98,7 +116,8 @@ O build usa caminhos relativos e rotas com `#` (`#/montar`, `#/sacola`), então 
 src/
   brand/       logo (SVG) e desenho da logo em canvas para as texturas
   burger/      regras do burger: configuração, limites, preço, camadas e descrição
-  data/        cardápio, burgers da casa, acompanhamentos e dados da casa (fictícios)
+  house/       dados de cada restaurante: tipos, a Empilha e a paleta de cores
+  data/        cardápio padrão, burgers da casa, acompanhamentos e horários
   components/  layout, ícones, ilustrações em SVG, tela de carregamento, contador ?fps
   pages/       páginas (início, montador, burger, produto, sacola, finalização, pedido, a casa)
   stage/       palco do 3D: carregamento sob demanda, plano B, qualidade e modo parado

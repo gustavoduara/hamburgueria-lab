@@ -1,8 +1,8 @@
 import { resolve } from 'node:path'
 import { defineConfig, runnerImport, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { markSvg } from './src/brand/marks'
-import { paletteCss, paletteOf } from './src/house/palette'
+import { markSvg } from './src/brand/marks.ts'
+import { paletteCss, paletteOf } from './src/house/palette.ts'
 import type { House } from './src/house/types'
 
 // Qual restaurante este site mostra. Sem a variável CASA, é a Empilha.
