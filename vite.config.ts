@@ -61,17 +61,40 @@ function housePlugin(house: House): Plugin {
   }
 }
 
+// Com AVULSO=1 o site sai num arquivo só, que abre com dois cliques, sem servidor. O navegador
+// bloqueia módulos e arquivos com "crossorigin" quando a página vem direto do disco.
+// Serve para mostrar; para publicar, o build normal é melhor, porque baixa o 3D só quando precisa.
+const standalone = Boolean(process.env.AVULSO)
+
+const standalonePlugin: Plugin = {
+  name: 'avulso',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) =>
+      html
+        .replace(/<script type="module" crossorigin/g, '<script defer')
+        .replace(/ crossorigin(?=[ >])/g, '')
+        .replace(/\s*<link rel="manifest"[^>]*>/, ''),
+  },
+}
+
 export default defineConfig(async () => {
   const { module } = await runnerImport<{ default: House }>(housePath)
   return {
     // Caminhos relativos: o site abre em qualquer pasta, inclusive em hospedagens estáticas.
     base: './',
-    plugins: [react(), housePlugin(module.default)],
+    plugins: [react(), housePlugin(module.default), ...(standalone ? [standalonePlugin] : [])],
     resolve: { alias: { '@house': housePath } },
     build: {
       // O pacote do 3D é grande de propósito, mas só é baixado quando o montador abre.
       chunkSizeWarningLimit: 1100,
       emptyOutDir: true,
+      ...(standalone && {
+        chunkSizeWarningLimit: 3000,
+        cssCodeSplit: false,
+        assetsInlineLimit: 200_000, // as fontes vão dentro do CSS
+        rolldownOptions: { output: { format: 'iife' as const, codeSplitting: false } },
+      }),
     },
   }
 })

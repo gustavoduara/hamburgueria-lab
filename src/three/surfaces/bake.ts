@@ -1,5 +1,6 @@
 import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three'
 import { fillSurface, type SurfacePixels } from './fill'
+import SurfaceWorker from './worker.ts?worker&inline'
 import { recipeFn, type RecipeArgs, type RecipeName } from './recipes'
 
 // Texturas realistas sem travar a tela. Calcular cada pixel leva meio segundo ou mais, então:
@@ -64,7 +65,7 @@ function startWorkers() {
   try {
     const count = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1))
     slots = Array.from({ length: count }, () => {
-      const slot: Slot = { worker: new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }), job: null }
+      const slot: Slot = { worker: new SurfaceWorker(), job: null }
       slot.worker.onmessage = (event: MessageEvent<SurfacePixels & { id: number }>) => {
         const { id, ...pixels } = event.data
         slot.job = null

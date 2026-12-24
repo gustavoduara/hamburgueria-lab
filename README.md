@@ -42,7 +42,7 @@ Como é feito: cada superfície é uma conta pixel a pixel (ruídos e células, 
 - Funciona a partir de 360 px de largura, sem rolagem lateral. No montador, a prévia fica presa no topo enquanto as opções rolam por baixo.
 - O 3D (three.js) e o Remotion ficam em arquivos separados e só são baixados quando necessários. Medidas do build atual (compactado com gzip):
   - arquivo inicial: ~94 KB
-  - 3D: ~274 KB, baixado só no montador e nas páginas dos burgers (o download começa quando a pessoa encosta num link que leva até lá), mais ~6 KB do worker que calcula as texturas
+  - 3D: ~282 KB, baixado só no montador e nas páginas dos burgers (o download começa quando a pessoa encosta num link que leva até lá), já com o worker que calcula as texturas
   - animação do pedido (Remotion): ~116 KB, só na confirmação
 - **Modo leve automático:** liga sozinho em aparelhos modestos (pouca memória ou poucos núcleos, ou economia de dados) ou quando o 3D fica abaixo de 28 quadros por segundo. Tira sombras, reflexos, verniz dos materiais e antisserrilhado, usa texturas com metade da resolução e reduz a resolução do desenho 3D e o número de detalhes (sementes, fumaça, voltas das peças). No burger mais pesado (3 carnes, 2 queijos, 6 extras e 2 molhos), o modo leve desenha cerca de 82 mil triângulos por quadro; o completo, cerca de 341 mil, contando a passada da sombra.
 - **Modo leve manual:** botão no canto do palco 3D e no rodapé. A escolha fica salva.
@@ -101,6 +101,8 @@ CASA=../minha-casa/casa.ts npm run build -- --outDir ../minha-casa/site
 ```
 
 No PowerShell: `$env:CASA = '../minha-casa/casa.ts'; npm run build -- --outDir ../minha-casa/site`. Título, descrição, ícone, cores e manifesto saem com os dados da casa.
+
+Com a variável `AVULSO=1`, o build sai com um só arquivo de código e abre com dois cliques no `index.html`, sem servidor: serve para mostrar o site num notebook. Para publicar, use o build normal, que só baixa o 3D quando precisa.
 
 ## Tecnologias
 
