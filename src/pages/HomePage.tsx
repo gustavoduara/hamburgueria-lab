@@ -10,6 +10,8 @@ import { categoryNames, fromPrice, products, type Category } from '../data/produ
 import { readyBurgers } from '../data/readyBurgers'
 import { describeBurger } from '../burger/describe'
 import { priceOf } from '../burger/pricing'
+import { house } from '../house'
+import { buns, cheeses, meats, sauces, toppings } from '../data/ingredients'
 import { neighborhoods, openStatus, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
 import { useReducedMotion } from '../lib/motionPreference'
@@ -26,7 +28,18 @@ const coverBurger: BurgerConfig = {
   toppings: ['alface', 'tomate', 'bacon'],
   sauces: ['maionese'],
   flag: true,
+  ...house.cover.burger,
 }
+
+// "4 pães", mas "1 pão"
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+const builderSummary = [
+  plural(buns.length, 'pão', 'pães'),
+  plural(meats.length, 'carne', 'carnes'),
+  plural(cheeses.length, 'queijo', 'queijos'),
+].join(', ')
+
+const categories = (Object.keys(categoryNames) as Category[]).filter((category) => products.some((product) => product.category === category))
 
 type SectionId = 'monte' | 'burgers' | Category
 
@@ -55,9 +68,7 @@ export default function HomePage() {
   const chips: { id: SectionId; label: string }[] = [
     { id: 'monte', label: 'Monte o seu' },
     { id: 'burgers', label: 'Burgers da casa' },
-    { id: 'acompanhamentos', label: 'Acompanhamentos' },
-    { id: 'bebidas', label: 'Bebidas' },
-    { id: 'sobremesas', label: 'Sobremesas' },
+    ...categories.map((id) => ({ id, label: categoryNames[id] })),
   ]
 
   function jump(id: SectionId) {
@@ -118,13 +129,13 @@ export default function HomePage() {
             <span className="eyebrow">
               <Icon name="flame" size={16} /> {restaurant.tagline}
             </span>
-            <h1 id="capa-titulo">Do seu jeito, camada por camada.</h1>
-            <p>Escolha pão, carne, queijo e o resto. A gente empilha na sua frente, em 3D, antes de embrulhar.</p>
+            <h1 id="capa-titulo">{house.cover.title}</h1>
+            <p>{house.cover.text}</p>
             <div className="cover-actions">
               <Link href="/montar" className="btn">
                 <Icon name="burger" /> Montar meu burger
               </Link>
-              <button type="button" className="btn ghost" onClick={() => jump('acompanhamentos')}>
+              <button type="button" className="btn ghost" onClick={() => jump('burgers')}>
                 Ver cardápio
               </button>
             </div>
@@ -193,7 +204,9 @@ export default function HomePage() {
               <span className="build-card-text">
                 <span className="tag red">Montador 3D</span>
                 <strong id="monte-titulo">Monte o seu burger</strong>
-                <span>4 pães, 4 carnes, 4 queijos e 13 coberturas. Você vê cada camada cair na hora.</span>
+                <span>
+                  {builderSummary} e {toppings.length + sauces.length} coberturas. Você vê cada camada cair na hora.
+                </span>
                 <span className="build-card-cta">
                   Começar a montar <Icon name="next" size={18} />
                 </span>
@@ -210,7 +223,7 @@ export default function HomePage() {
             <ul className="menu-list">{readyBurgers.map(burgerRow)}</ul>
           </section>
 
-          {(['acompanhamentos', 'bebidas', 'sobremesas'] as Category[]).map((category) => (
+          {categories.map((category) => (
             <section key={category} className="wrap menu-section" ref={register(category)} aria-labelledby={`${category}-titulo`}>
               <h2 id={`${category}-titulo`}>{categoryNames[category]}</h2>
               <ul className="menu-list">{productList(category)}</ul>

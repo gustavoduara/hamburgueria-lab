@@ -33,6 +33,10 @@ const kindOf: Record<Topping['id'], Parameters<typeof sample>[0]> = {
   jalapeno: 'jalapeno',
 }
 
+// "Sem custo: ketchup da casa e mostarda amarela."
+const free = sauces.filter((sauce) => sauce.price === 0).map((sauce) => sauce.name.toLowerCase())
+const freeSauces = free.length ? `Sem custo: ${free.join(' e ')}.` : ''
+
 type PanelProps = {
   step: StepId
   config: BurgerConfig
@@ -81,7 +85,7 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
               ))}
             </div>
           </fieldset>
-          <fieldset>
+          {meats.some((option) => option.hasDoneness) && <fieldset>
             <legend>Ponto</legend>
             <Segmented
               label="Ponto da carne"
@@ -93,7 +97,7 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
             {meat && !meat.hasDoneness && (
               <p className="hint">{meat.name} sai sempre bem passado, por segurança.</p>
             )}
-          </fieldset>
+          </fieldset>}
           <fieldset>
             <legend>Quantidade</legend>
             <div className="qty-row">
@@ -214,7 +218,7 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
         <div className="step-groups">
           <div className="step-info">
             <Counter value={config.sauces.length} max={LIMITS.sauces} label="molhos" />
-            <span className="hint">Ketchup e mostarda não custam nada.</span>
+            {freeSauces && <span className="hint">{freeSauces}</span>}
           </div>
           <div className="options">
             {sauces.map((sauce) => {

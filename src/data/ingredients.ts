@@ -1,5 +1,7 @@
 // Cardápio do montador. Preços em centavos para as contas fecharem sem erro de arredondamento.
-// Restaurante, ingredientes e valores são fictícios.
+// Ingredientes e valores padrão são os da Empilha (fictícios); cada casa pode trocar nomes e
+// preços e esconder o que não usa.
+import { house } from '../house'
 
 export type StepId = 'pao' | 'carne' | 'queijo' | 'extras' | 'molhos' | 'final'
 
@@ -30,7 +32,13 @@ export type Bun = Option<BunId> & {
 export type Meat = Option<MeatId> & { hasDoneness: boolean; weight: string }
 export type Topping = Option<ToppingId> & { group: 'salada' | 'extra'; max: number }
 
-export const buns: Bun[] = [
+// Sem ajuste, a lista inteira. Com ajuste, só o que a casa escreveu, na ordem dela.
+function adjust<Id extends string, T extends { id: Id }>(all: T[], changes?: Partial<Record<Id, Partial<Omit<T, 'id'>>>>): T[] {
+  if (!changes) return all
+  return (Object.keys(changes) as Id[]).map((id) => ({ ...all.find((item) => item.id === id)!, ...changes[id] }))
+}
+
+const allBuns: Bun[] = [
   {
     id: 'brioche',
     name: 'Brioche com gergelim',
@@ -77,7 +85,9 @@ export const buns: Bun[] = [
   },
 ]
 
-export const meats: Meat[] = [
+export const buns = adjust(allBuns, house.builder?.buns)
+
+const allMeats: Meat[] = [
   {
     id: 'blend',
     name: 'Blend bovino',
@@ -116,6 +126,8 @@ export const meats: Meat[] = [
   },
 ]
 
+export const meats = adjust(allMeats, house.builder?.meats)
+
 export const donenessOptions: { id: Doneness; name: string; description: string }[] = [
   { id: 'mal', name: 'Mal passado', description: 'Bem rosado por dentro' },
   { id: 'ponto', name: 'Ao ponto', description: 'Rosado só no centro' },
@@ -133,14 +145,16 @@ export function meatColor(meat: MeatId, doneness: Doneness) {
   return tones[meat][doneness]
 }
 
-export const cheeses: Option<CheeseId>[] = [
+const allCheeses: Option<CheeseId>[] = [
   { id: 'cheddar', name: 'Cheddar', description: 'Laranja, cremoso e bem derretido.', price: 400, color: '#f59b1d' },
   { id: 'prato', name: 'Prato', description: 'O clássico da lanchonete.', price: 300, color: '#f7cf4f' },
   { id: 'mucarela', name: 'Muçarela', description: 'Suave e com aquela puxadinha.', price: 350, color: '#f6efd9' },
   { id: 'provolone', name: 'Provolone', description: 'Levemente defumado, gratinado na chapa.', price: 450, color: '#eed493' },
 ]
 
-export const toppings: Topping[] = [
+export const cheeses = adjust(allCheeses, house.builder?.cheeses)
+
+const allToppings: Topping[] = [
   { id: 'alface', group: 'salada', max: 1, name: 'Alface crespa', description: 'Folhas frescas e crocantes.', price: 100, color: '#6fae3a' },
   { id: 'tomate', group: 'salada', max: 1, name: 'Tomate', description: 'Três rodelas maduras.', price: 150, color: '#e2412d' },
   { id: 'cebola', group: 'salada', max: 1, name: 'Cebola roxa', description: 'Anéis finos e crocantes.', price: 100, color: '#8e3b7a' },
@@ -151,7 +165,9 @@ export const toppings: Topping[] = [
   { id: 'jalapeno', group: 'extra', max: 1, name: 'Jalapeño', description: 'Rodelas de pimenta para quem gosta.', price: 300, color: '#3f7f2a' },
 ]
 
-export const sauces: Option<SauceId>[] = [
+export const toppings = adjust(allToppings, house.builder?.toppings)
+
+const allSauces: Option<SauceId>[] = [
   { id: 'ketchup', name: 'Ketchup da casa', description: 'Tomate assado e um toque de cravo.', price: 0, color: '#c4231a' },
   { id: 'mostarda', name: 'Mostarda amarela', description: 'Clássica e bem azedinha.', price: 0, color: '#f2bd1d' },
   { id: 'maionese', name: 'Maionese de alho', description: 'Alho assado e limão.', price: 250, color: '#f7eed6' },
@@ -159,7 +175,9 @@ export const sauces: Option<SauceId>[] = [
   { id: 'verde', name: 'Maionese verde', description: 'Salsinha, cebolinha e coentro.', price: 300, color: '#93bf52' },
 ]
 
-export const TOAST_PRICE = 150
+export const sauces = adjust(allSauces, house.builder?.sauces)
+
+export const TOAST_PRICE = house.builder?.toastPrice ?? 150
 
 export const wraps: { id: WrapId; name: string; description: string }[] = [
   { id: 'kraft', name: 'Papel kraft', description: 'O embrulho clássico da casa.' },
@@ -179,7 +197,7 @@ export type StepInfo = { id: StepId; title: string; short: string; rule: string;
 
 export const steps: StepInfo[] = [
   { id: 'pao', title: 'Pão', short: 'Pão', rule: 'Escolha 1', required: true },
-  { id: 'carne', title: 'Carne', short: 'Carne', rule: 'Tipo, ponto e de 1 a 3 carnes', required: true },
+  { id: 'carne', title: 'Carne', short: 'Carne', rule: `${meats.some((meat) => meat.hasDoneness) ? 'Tipo, ponto' : 'Tipo'} e de 1 a 3 carnes`, required: true },
   { id: 'queijo', title: 'Queijo', short: 'Queijo', rule: 'Até 2 · uma fatia de cada em cada carne', required: false },
   { id: 'extras', title: 'Saladas e extras', short: 'Saladas', rule: 'Até 6 porções · bacon até 2', required: false },
   { id: 'molhos', title: 'Molhos', short: 'Molhos', rule: 'Até 2', required: false },

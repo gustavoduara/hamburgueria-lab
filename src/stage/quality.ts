@@ -1,3 +1,4 @@
+import { storageKey } from '../house'
 import { useSyncExternalStore } from 'react'
 import { flag } from '../lib/flags'
 import { readJSON, writeJSON } from '../lib/storage'
@@ -7,9 +8,9 @@ import { readJSON, writeJSON } from '../lib/storage'
 export type Mode = 'completo' | 'leve'
 type Choice = Mode | 'auto'
 
-const CHOICE_KEY = 'empilha:qualidade'
-const SLOW_KEY = 'empilha:lento' // nesta aba o 3D já ficou lento uma vez
-const STILL_KEY = 'empilha:parado' // 'sim' = animações desligadas; 'religado' = a pessoa pediu de volta
+const CHOICE_KEY = storageKey('qualidade')
+const SLOW_KEY = storageKey('lento') // nesta aba o 3D já ficou lento uma vez
+const STILL_KEY = storageKey('parado') // 'sim' = animações desligadas; 'religado' = a pessoa pediu de volta
 
 const isChoice = (value: unknown): value is Choice => value === 'auto' || value === 'completo' || value === 'leve'
 

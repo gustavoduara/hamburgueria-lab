@@ -1,6 +1,8 @@
 // Acompanhamentos, bebidas e sobremesas. Nomes, descrições e preços fictícios;
 // nenhuma marca real (o refrigerante é só "de cola", "guaraná" ou "limão").
 
+import { house } from '../house'
+
 export type ProductArtKind =
   | 'fries'
   | 'wedges'
@@ -33,7 +35,7 @@ const single = (price: number, name = 'Porção'): SimpleProduct['option'] => ({
   choices: [{ id: 'unica', name, price }],
 })
 
-export const products: SimpleProduct[] = [
+const defaults: SimpleProduct[] = [
   {
     id: 'batata-palito',
     category: 'acompanhamentos',
@@ -153,6 +155,8 @@ export const products: SimpleProduct[] = [
     option: single(1800),
   },
 ]
+
+export const products = house.products ?? defaults
 
 export const categoryNames: Record<Category, string> = {
   acompanhamentos: 'Acompanhamentos',

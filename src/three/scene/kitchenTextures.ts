@@ -1,4 +1,5 @@
 import { drawMark, drawWordmark } from '../../brand/drawLogo'
+import { house, palette } from '../../house'
 import { seededRandom } from '../../lib/random'
 import { blurCanvas, makeTexture } from '../textures'
 import { fbm, mix, rgb, smoothstep, valueNoise } from '../procedural'
@@ -55,6 +56,7 @@ export const tileTexture = () =>
     (ctx, w, h) => {
       ctx.fillStyle = '#cdbfa9'
       ctx.fillRect(0, 0, w, h)
+      const wall = rgb(house.wall ?? '#faf4e6')
       const cols = 4
       const rows = 8
       const tw = w / cols
@@ -65,12 +67,12 @@ export const tileTexture = () =>
         for (let c = -1; c <= cols; c++) {
           const wrapped = ((c % cols) + cols) % cols
           const rand = seededRandom(r * 17 + wrapped * 5 + 3)
-          const tone = 244 - rand() * 12
+          const tone = 1 - rand() * 0.05
           const x = c * tw + offset + gap / 2
           const y = r * th + gap / 2
           const tile = ctx.createLinearGradient(0, y, 0, y + th - gap)
-          tile.addColorStop(0, `rgb(${tone + 6}, ${tone}, ${tone - 14})`)
-          tile.addColorStop(1, `rgb(${tone - 10}, ${tone - 16}, ${tone - 30})`)
+          tile.addColorStop(0, `rgb(${wall.map((channel) => channel * tone).join(', ')})`)
+          tile.addColorStop(1, `rgb(${wall.map((channel) => channel * tone * 0.935).join(', ')})`)
           ctx.fillStyle = tile
           roundRect(ctx, x, y, tw - gap, th - gap, 7)
           ctx.fill()
@@ -103,15 +105,15 @@ export const wallShadeTexture = () =>
 export const signTexture = () =>
   makeTexture('placa', 1024, 320, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h)
-    ctx.fillStyle = '#2a1d17'
+    ctx.fillStyle = palette.ink
     roundRect(ctx, 6, 6, w - 12, h - 12, 56)
     ctx.fill()
-    ctx.strokeStyle = '#ffbe2e'
+    ctx.strokeStyle = palette.mustard
     ctx.lineWidth = 9
     roundRect(ctx, 26, 26, w - 52, h - 52, 40)
     ctx.stroke()
     drawMark(ctx, 62, 50, 220)
-    drawWordmark(ctx, 318, 78, 160, '#fbf3e4')
+    drawWordmark(ctx, 318, 78, 160, palette.paper, 640)
     blurCanvas(ctx, w, h, 2, false)
   })
 

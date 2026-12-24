@@ -3,36 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Empilha: hamburgueria fictícia em que você monta o seu hambúrguer e vê tudo em 3D. Projeto de portfólio." />
-    <meta name="theme-color" content="#fbf3e4" />
+    <meta name="description" content="%casa.description%" />
+    <meta name="theme-color" content="%casa.paper%" />
     <!-- prévia do link ao compartilhar (LinkedIn, WhatsApp, etc.) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:site_name" content="Empilha" />
-    <meta property="og:title" content="Empilha · Hamburgueria de montar" />
-    <meta property="og:description" content="Monte o seu hambúrguer e veja cada camada cair em 3D, da chapa até o embrulho. Projeto de portfólio." />
+    <meta property="og:site_name" content="%casa.name%" />
+    <meta property="og:title" content="%casa.title%" />
+    <meta property="og:description" content="%casa.description%" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <!-- permite "adicionar à tela inicial" no celular, com cara de app de entrega -->
     <link rel="manifest" href="./manifest.webmanifest" />
-    <title>Empilha · Hamburgueria de montar</title>
+    <title>%casa.title%</title>
+    <!-- cores da casa: valem para o site todo -->
+    <style>html:root{%casa.palette%}</style>
   </head>
   <body>
     <div id="root">
       <!-- Aparece enquanto o site é baixado; o React substitui assim que abre. -->
-      <div class="abertura" role="status" aria-label="Carregando a Empilha">
+      <div class="abertura" role="status" aria-label="Carregando %casa.the%">
         <style>
-          .abertura{position:fixed;inset:0;display:grid;place-items:center;background:#fbf3e4}
-          .abertura-anel{position:absolute;width:148px;height:148px;border-radius:50%;border:8px solid #f2e2c4;border-top-color:#c4321a;animation:abertura-gira .9s linear infinite}
+          .abertura{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper)}
+          .abertura-anel{position:absolute;width:148px;height:148px;border-radius:50%;border:8px solid var(--paper-deep);border-top-color:var(--ketchup);animation:abertura-gira .9s linear infinite}
           .abertura svg{width:104px;height:104px}
           @keyframes abertura-gira{to{transform:rotate(360deg)}}
-          @media (prefers-reduced-motion:reduce){.abertura-anel{animation:none;border-color:#c4321a #f2e2c4 #f2e2c4 #f2e2c4}}
+          @media (prefers-reduced-motion:reduce){.abertura-anel{animation:none;border-color:var(--ketchup) var(--paper-deep) var(--paper-deep) var(--paper-deep)}}
         </style>
         <span class="abertura-anel"></span>
         <img src="./favicon.svg" alt="" width="104" height="104" />
       </div>
     </div>
-    <noscript>A Empilha precisa de JavaScript para funcionar.</noscript>
+    <noscript>O site precisa de JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

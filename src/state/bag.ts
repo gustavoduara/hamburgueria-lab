@@ -3,6 +3,7 @@ import { describeBurger } from '../burger/describe'
 import { priceOf } from '../burger/pricing'
 import { findProduct } from '../data/products'
 import { findReadyBurger } from '../data/readyBurgers'
+import { storageKey } from '../house'
 import { readJSON, writeJSON } from '../lib/storage'
 import { createStore, newId, useStore } from './store'
 
@@ -11,7 +12,7 @@ export type BagItem =
   | { key: string; kind: 'burger'; config: BurgerConfig; base?: string; qty: number }
   | { key: string; kind: 'product'; productId: string; choiceId: string; qty: number }
 
-const KEY = 'empilha:sacola:v1'
+const KEY = storageKey('sacola:v1')
 const MAX_QTY = 10
 
 function load(): BagItem[] {

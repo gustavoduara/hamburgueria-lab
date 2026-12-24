@@ -26,6 +26,7 @@ import { clamp, easeOutBack, now } from '../time'
 import { useActivity } from '../activity'
 import { makeTexture } from '../textures'
 import { drawMark } from '../../brand/drawLogo'
+import { palette } from '../../house'
 import { makeNoise3D } from '../procedural'
 import { bakeSurface } from '../surfaces/bake'
 import { BOTTOM_H, TOP_H, bottomProfile, crumbProfile, topProfile } from './bunShapes'
@@ -227,9 +228,9 @@ function toppingMesh(id: BunId, detail: Detail, profile: Profile, displace: Disp
 // Bandeirinha da casa espetada no pão, com a logo. Aparece com um pulinho.
 const flagTexture = () =>
   makeTexture('bandeira', 256, 176, (ctx, w, h) => {
-    ctx.fillStyle = '#c4321a'
+    ctx.fillStyle = palette.ketchup
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#ffbe2e'
+    ctx.strokeStyle = palette.mustard
     ctx.lineWidth = 12
     ctx.strokeRect(6, 6, w - 12, h - 12)
     drawMark(ctx, w / 2 - 62, h / 2 - 62, 124)

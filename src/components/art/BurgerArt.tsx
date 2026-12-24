@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { buns, findBun, type BunId } from '../../data/ingredients'
 import type { Layer, LayerKind } from '../../burger/layers'
+import { palette } from '../../house'
 import { randomFor } from '../../lib/random'
 
 // Ilustração lateral do hambúrguer, desenhada por código a partir das mesmas camadas do 3D.
@@ -371,8 +372,8 @@ export default function BurgerArt({ layers, flag = false, className, title, stag
       {flag && hasTop && (
         <g className={stagger ? 'art-layer' : undefined} style={stagger ? ({ '--i': boxes.length } as CSSProperties) : undefined}>
           <path d={`M150 ${topY + 12} V${topY - 36}`} stroke="#c99a5f" strokeWidth={3} strokeLinecap="round" />
-          <path d={`M150 ${topY - 36} L188 ${topY - 28} L150 ${topY - 20} Z`} fill="#c4321a" {...outline} strokeWidth={2} />
-          <circle cx={162} cy={topY - 28} r={3} fill="#ffbe2e" />
+          <path d={`M150 ${topY - 36} L188 ${topY - 28} L150 ${topY - 20} Z`} fill={palette.ketchup} {...outline} strokeWidth={2} />
+          <circle cx={162} cy={topY - 28} r={3} fill={palette.mustard} />
         </g>
       )}
       {!layers.length && (

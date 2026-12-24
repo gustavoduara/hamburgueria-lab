@@ -40,24 +40,27 @@ export default function StorePage() {
         </div>
       </header>
 
-      <p className="store-story">
-        A Empilha nasceu de uma chapa de ferro, duas espátulas e a mania de montar o lanche do jeito certo: pão
-        selado, carne no ponto, queijo derretendo e cada camada no seu lugar. Aqui você escolhe tudo e acompanha a
-        montagem em 3D, até o burger ser embrulhado.
-      </p>
+      <p className="store-story">{restaurant.story}</p>
 
       <div className="store-grid">
         <section className="card store-card" aria-labelledby="endereco">
           <h2 id="endereco">
             <Icon name="pin" /> Onde fica
           </h2>
-          <MapArt />
+          {!restaurant.mapUrl && <MapArt />}
           <p>
             <strong>{restaurant.street}</strong>
             <br />
             {restaurant.district} · {restaurant.city}
           </p>
-          <p className="muted">Endereço inventado para o projeto. Retirada no balcão em {restaurant.pickupTime}.</p>
+          <p className="muted">
+            {restaurant.addressNote} Retirada no balcão em {restaurant.pickupTime}.
+          </p>
+          {restaurant.mapUrl && (
+            <a className="btn ghost" href={restaurant.mapUrl} target="_blank" rel="noreferrer">
+              <Icon name="pin" size={18} /> Como chegar
+            </a>
+          )}
         </section>
 
         <section className="card store-card" aria-labelledby="horarios">
@@ -75,7 +78,7 @@ export default function StorePage() {
               </li>
             ))}
           </ul>
-          <p className="muted">Como os pedidos são simulados, dá para testar o site a qualquer hora.</p>
+          {restaurant.hoursNote && <p className="muted">{restaurant.hoursNote}</p>}
         </section>
 
         <section className="card store-card" aria-labelledby="entrega">
@@ -91,16 +94,14 @@ export default function StorePage() {
               </li>
             ))}
           </ul>
+          {restaurant.neighborhoodsNote && <p className="muted">{restaurant.neighborhoodsNote}</p>}
         </section>
 
         <section className="card store-card store-note" aria-labelledby="aviso">
           <h2 id="aviso">
-            <Icon name="sparkle" /> Projeto de portfólio
+            <Icon name="sparkle" /> {restaurant.about.title}
           </h2>
-          <p>
-            A Empilha não existe: restaurante, cardápio, preços, bairros e endereço são fictícios. Os pedidos são só uma
-            simulação. O site não pede cartão, telefone nem endereço, e nada é cobrado.
-          </p>
+          <p>{restaurant.about.text}</p>
         </section>
       </div>
     </div>

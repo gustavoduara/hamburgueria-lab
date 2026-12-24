@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import { LogoMark, Wordmark } from '../brand/Logo'
 import type { Layer } from '../burger/layers'
+import { palette } from '../house'
 import BurgerArt from '../components/art/BurgerArt'
 import ProductArt from '../components/art/ProductArt'
 import type { ProductArtKind } from '../data/products'
@@ -215,7 +216,7 @@ export default function OrderVideo({ number, items }: OrderVideoProps) {
           borderRadius: '50%',
           display: 'grid',
           placeItems: 'center',
-          background: '#ffbe2e',
+          background: palette.mustard,
           border: `5px solid ${INK}`,
           boxShadow: `5px 5px 0 ${INK}`,
           transform: `scale(${stamp}) rotate(${(1 - stamp) * -40 - 8}deg)`,

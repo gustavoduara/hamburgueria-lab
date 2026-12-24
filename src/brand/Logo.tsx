@@ -1,17 +1,13 @@
 import { useId } from 'react'
-import {
-  MARK_SIZE,
-  WORDMARK_STROKE,
-  WORDMARK_VIEWBOX,
-  mark,
-  markColors as c,
-  wordmark,
-  wordmarkSeed,
-} from './logoPaths'
+import { house } from '../house'
+import { WORDMARK_STROKE, WORDMARK_VIEWBOX, wordmark, wordmarkSeed } from './logoPaths'
+import { BUN_FROM, BUN_TO, MARK_SIZE, markOf } from './marks'
 
 type MarkProps = { size?: number; className?: string; title?: string }
 
-// Símbolo da marca: o "e" de hambúrguer dentro do selo escuro.
+const mark = markOf(house.brand)
+
+// Símbolo da casa dentro do selo.
 export function LogoMark({ size = 48, className, title }: MarkProps) {
   const gradient = useId()
   return (
@@ -25,43 +21,35 @@ export function LogoMark({ size = 48, className, title }: MarkProps) {
       aria-label={title}
     >
       <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={c.bunLight} />
-          <stop offset="1" stopColor={c.bunDark} />
+        <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" y1={BUN_FROM} x2="0" y2={BUN_TO}>
+          <stop offset="0" stopColor={mark.bun[0]} />
+          <stop offset="1" stopColor={mark.bun[1]} />
         </linearGradient>
       </defs>
-      <circle {...mark.badge} fill={c.badge} />
-      <g fill="none" strokeLinecap="round" strokeWidth={mark.bunStroke}>
-        <path d={mark.bunBottom} stroke={`url(#${gradient})`} />
-        <path d={mark.bunTop} stroke={`url(#${gradient})`} />
-        <path d={mark.shine} stroke={c.shine} strokeWidth={3.4} opacity={0.85} />
-      </g>
-      {mark.seeds.map((seed) => (
-        <ellipse
-          key={`${seed.x}-${seed.y}`}
-          cx={seed.x}
-          cy={seed.y}
-          rx={mark.seedRx}
-          ry={mark.seedRy}
-          transform={`rotate(${seed.r} ${seed.x} ${seed.y})`}
-          fill={c.seed}
-        />
-      ))}
-      <path d={mark.cheese} fill={c.cheese} />
-      <path d={mark.patty} fill={c.patty} />
-      <g stroke={c.grill} strokeWidth={2.6} strokeLinecap="round">
-        {mark.grill.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
+      {mark.shapes.map((shape) => {
+        const paint = shape.bun ? `url(#${gradient})` : undefined
+        return shape.width ? (
+          <path key={shape.d} d={shape.d} fill="none" stroke={paint ?? shape.stroke} strokeWidth={shape.width} strokeLinecap="round" opacity={shape.opacity} />
+        ) : (
+          <path key={shape.d} d={shape.d} fill={paint ?? shape.fill} opacity={shape.opacity} />
+        )
+      })}
     </svg>
   )
 }
 
 type WordmarkProps = { height?: number; className?: string; color?: string }
 
-// Nome "empilha" em traço único. A cor segue o texto ao redor (currentColor).
+// Nome da casa: a Empilha tem um desenho em traço único, as outras usam a fonte do site.
+// A cor segue o texto ao redor (currentColor).
 export function Wordmark({ height = 28, className, color = 'currentColor' }: WordmarkProps) {
+  if (house.brand.kind === 'texto') {
+    return (
+      <span className={['wordmark', className].filter(Boolean).join(' ')} style={{ fontSize: height * 0.86, color }} aria-hidden="true">
+        {house.brand.text}
+      </span>
+    )
+  }
   const { x, y, width, height: h } = WORDMARK_VIEWBOX
   return (
     <svg
@@ -97,7 +85,7 @@ export function Logo({ markSize = 40, className }: { markSize?: number; classNam
     <span className={['logo', className].filter(Boolean).join(' ')}>
       <LogoMark size={markSize} />
       <Wordmark height={Math.round(markSize * 0.62)} />
-      <span className="sr-only">Empilha</span>
+      <span className="sr-only">{house.name}</span>
     </span>
   )
 }

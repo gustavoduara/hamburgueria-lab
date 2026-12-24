@@ -1,5 +1,6 @@
 import { sanitizeBurger, type BurgerConfig } from '../burger/config'
 import { findProduct, type ProductArtKind } from '../data/products'
+import { storageKey } from '../house'
 import { readJSON, writeJSON } from '../lib/storage'
 import { itemDetails, itemName, subtotalOf, unitPrice, type BagItem } from './bag'
 import { createStore, useStore } from './store'
@@ -27,7 +28,7 @@ export type Order = {
   createdAt: number
 }
 
-const KEY = 'empilha:pedido'
+const KEY = storageKey('pedido')
 
 function load(): Order | null {
   const saved = readJSON<Order>('session', KEY)

@@ -1,34 +1,13 @@
-// Dados da casa. Tudo é fictício: nome, endereço, bairros, horários e taxas.
+import { house } from '../house'
+import type { HouseDay } from '../house/types'
 
-export const restaurant = {
-  name: 'Empilha',
-  tagline: 'Hamburgueria de montar',
-  street: 'Rua das Chapas Quentes, 240',
-  district: 'Vila Gergelim',
-  city: 'Cidade Fictícia (SP)',
-  pickupTime: '15–20 min',
-}
+// Dados da casa que as páginas mostram e a situação dela agora.
 
-// Dia da semana no padrão do JavaScript: 0 = domingo.
-type Shift = { open: number; close: number } // horas, fechando às 24 = meia-noite
-export const hours: { day: number; name: string; shift: Shift | null }[] = [
-  { day: 1, name: 'Segunda', shift: null },
-  { day: 2, name: 'Terça', shift: { open: 18, close: 23 } },
-  { day: 3, name: 'Quarta', shift: { open: 18, close: 23 } },
-  { day: 4, name: 'Quinta', shift: { open: 18, close: 23 } },
-  { day: 5, name: 'Sexta', shift: { open: 18, close: 24 } },
-  { day: 6, name: 'Sábado', shift: { open: 18, close: 24 } },
-  { day: 0, name: 'Domingo', shift: { open: 12, close: 22 } },
-]
+export const restaurant = house
+export const hours = house.hours
+export const neighborhoods = house.neighborhoods
 
-export type Neighborhood = { id: string; name: string; fee: number; time: string }
-
-export const neighborhoods: Neighborhood[] = [
-  { id: 'gergelim', name: 'Vila Gergelim', fee: 490, time: '25–35 min' },
-  { id: 'picles', name: 'Jardim dos Picles', fee: 690, time: '30–40 min' },
-  { id: 'brasa', name: 'Alto da Brasa', fee: 890, time: '35–50 min' },
-  { id: 'mostarda', name: 'Parque Mostarda', fee: 990, time: '40–55 min' },
-]
+type Shift = NonNullable<HouseDay['shift']>
 
 const hourLabel = (hour: number) => (hour === 24 ? 'meia-noite' : `${hour}h`)
 

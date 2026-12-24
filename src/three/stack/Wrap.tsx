@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CircleGeometry, CylinderGeometry, DoubleSide, MeshStandardMaterial, type Group, type Mesh } from 'three'
 import { drawMark, drawWordmark } from '../../brand/drawLogo'
+import { palette } from '../../house'
 import type { WrapId } from '../../data/ingredients'
 import { seededRandom } from '../../lib/random'
 import { useActivity } from '../activity'
@@ -53,11 +54,11 @@ function paperTexture(style: WrapId) {
         if (style === 'xadrez') {
           ctx.fillStyle = '#fbf3e4'
           ctx.beginPath()
-          ctx.roundRect(x - 12, y - 10, 210, 76, 30)
+          ctx.roundRect(x - 12, y - 10, 238, 76, 30)
           ctx.fill()
         }
         drawMark(ctx, x, y - 4, 64)
-        drawWordmark(ctx, x + 70, y + 8, 44, '#2a1d17')
+        drawWordmark(ctx, x + 70, y + 8, 44, palette.ink, 142)
       }
     }
     ctx.globalAlpha = 1
@@ -66,11 +67,11 @@ function paperTexture(style: WrapId) {
 
 const stickerTexture = () =>
   makeTexture('selo', 256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#ffbe2e'
+    ctx.fillStyle = palette.mustard
     ctx.beginPath()
     ctx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2)
     ctx.fill()
-    ctx.strokeStyle = '#2a1d17'
+    ctx.strokeStyle = palette.ink
     ctx.lineWidth = 10
     ctx.beginPath()
     ctx.arc(w / 2, h / 2, w / 2 - 8, 0, Math.PI * 2)

@@ -1,58 +1,54 @@
-import { WORDMARK_STROKE, mark, markColors as c, wordmark, wordmarkSeed } from './logoPaths'
+import { house } from '../house'
+import { WORDMARK_STROKE, wordmark, wordmarkSeed } from './logoPaths'
+import { BUN_FROM, BUN_TO, MARK_SIZE, markOf } from './marks'
 
 // Desenha a logo num canvas 2D (placa da parede, papel do embrulho, rótulo das bisnagas).
+
+const mark = markOf(house.brand)
 
 export function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.save()
   ctx.translate(x, y)
-  ctx.scale(size / 120, size / 120)
-  ctx.fillStyle = c.badge
-  ctx.beginPath()
-  ctx.arc(mark.badge.cx, mark.badge.cy, mark.badge.r, 0, Math.PI * 2)
-  ctx.fill()
-
-  const bun = ctx.createLinearGradient(0, 28, 0, 96)
-  bun.addColorStop(0, c.bunLight)
-  bun.addColorStop(1, c.bunDark)
+  ctx.scale(size / MARK_SIZE, size / MARK_SIZE)
+  const bun = ctx.createLinearGradient(0, BUN_FROM, 0, BUN_TO)
+  bun.addColorStop(0, mark.bun[0])
+  bun.addColorStop(1, mark.bun[1])
   ctx.lineCap = 'round'
-  ctx.lineWidth = mark.bunStroke
-  ctx.strokeStyle = bun
-  ctx.stroke(new Path2D(mark.bunBottom))
-  ctx.stroke(new Path2D(mark.bunTop))
-  ctx.globalAlpha = 0.85
-  ctx.lineWidth = 3.4
-  ctx.strokeStyle = c.shine
-  ctx.stroke(new Path2D(mark.shine))
-  ctx.globalAlpha = 1
-
-  ctx.fillStyle = c.seed
-  for (const seed of mark.seeds) {
-    ctx.save()
-    ctx.translate(seed.x, seed.y)
-    ctx.rotate((seed.r * Math.PI) / 180)
-    ctx.beginPath()
-    ctx.ellipse(0, 0, mark.seedRx, mark.seedRy, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+  const alpha = ctx.globalAlpha
+  for (const shape of mark.shapes) {
+    const path = new Path2D(shape.d)
+    ctx.globalAlpha = alpha * (shape.opacity ?? 1)
+    if (shape.width) {
+      ctx.lineWidth = shape.width
+      ctx.strokeStyle = shape.bun ? bun : shape.stroke!
+      ctx.stroke(path)
+    } else {
+      ctx.fillStyle = shape.bun ? bun : shape.fill!
+      ctx.fill(path)
+    }
   }
-  ctx.fillStyle = c.cheese
-  ctx.fill(new Path2D(mark.cheese))
-  ctx.fillStyle = c.patty
-  ctx.fill(new Path2D(mark.patty))
-  ctx.strokeStyle = c.grill
-  ctx.lineWidth = 2.6
-  for (const d of mark.grill) ctx.stroke(new Path2D(d))
   ctx.restore()
 }
 
-// Nome "empilha" em traço único. "height" é a altura total do desenho.
-export function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, height: number, color: string) {
-  const scale = height / 96
+// Nome da casa. "height" é a altura total do desenho; um nome comprido encolhe para caber
+// em "maxWidth".
+export function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, height: number, color: string, maxWidth = Infinity) {
   ctx.save()
-  ctx.translate(x, y + 4 * scale)
+  ctx.fillStyle = color
+  if (house.brand.kind === 'texto') {
+    const font = (size: number) => `800 ${size}px "Bricolage Grotesque Variable", system-ui, sans-serif`
+    ctx.font = font(height * 0.78)
+    const width = ctx.measureText(house.brand.text).width
+    if (width > maxWidth) ctx.font = font((height * 0.78 * maxWidth) / width)
+    ctx.textBaseline = 'middle'
+    ctx.fillText(house.brand.text, x, y + height / 2)
+    ctx.restore()
+    return
+  }
+  const scale = Math.min(height, maxWidth / WORDMARK_RATIO) / 96
+  ctx.translate(x, y + (height - 96 * scale) / 2 + 4 * scale)
   ctx.scale(scale, scale)
   ctx.strokeStyle = color
-  ctx.fillStyle = color
   ctx.lineWidth = WORDMARK_STROKE
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'

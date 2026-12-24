@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Logo } from '../brand/Logo'
+import { house } from '../house'
 import Icon, { type IconName } from './Icon'
 import { countOf, useBag } from '../state/bag'
 import { useToast } from '../state/toast'
@@ -98,7 +99,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <Link href="/" className="topbar-brand" aria-label="Empilha, página inicial">
+          <Link href="/" className="topbar-brand" aria-label={`${house.name}, página inicial`}>
             <Logo markSize={38} />
           </Link>
           <nav className="topnav" aria-label="Principal">
@@ -127,10 +128,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <footer className="footer">
         <div className="wrap footer-inner">
           <Logo markSize={44} />
-          <p>
-            A Empilha é uma hamburgueria fictícia, criada como projeto de portfólio. Cardápio,
-            preços e endereço são inventados, e nenhum pedido é enviado ou cobrado.
-          </p>
+          <p>{house.footer}</p>
           <div className="footer-tools">
             <button
               type="button"

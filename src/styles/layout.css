@@ -61,6 +61,14 @@
   gap: 8px;
 }
 
+/* nome das casas que não têm logo desenhada */
+.wordmark {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
 .topnav {
   display: none;
   gap: 4px;

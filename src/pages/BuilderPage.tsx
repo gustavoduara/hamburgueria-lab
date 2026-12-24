@@ -17,12 +17,13 @@ import Icon from '../components/Icon'
 import BurgerStage from '../stage/BurgerStage'
 import PriceTicker from '../components/PriceTicker'
 import { money } from '../lib/money'
+import { storageKey } from '../house'
 import { readJSON, removeKey, writeJSON } from '../lib/storage'
 import { useReducedMotion } from '../lib/motionPreference'
 import StepPanel from './builder/StepPanels'
 import '../styles/builder.css'
 
-const DRAFT_KEY = 'empilha:montador'
+const DRAFT_KEY = storageKey('montador')
 
 type Draft = { config: BurgerConfig; step: StepId; base?: string }
 
