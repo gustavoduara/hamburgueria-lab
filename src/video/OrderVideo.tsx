@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import { LogoMark, Wordmark } from '../brand/Logo'
 import type { Layer } from '../burger/layers'
-import { palette } from '../house'
+import { house, palette } from '../house'
 import BurgerArt from '../components/art/BurgerArt'
 import ProductArt from '../components/art/ProductArt'
 import type { ProductArtKind } from '../data/products'
@@ -17,6 +17,8 @@ export type VideoItem = { kind: 'burger'; layers: Layer[]; flag: boolean } | { k
 export type OrderVideoProps = { number: string; items: VideoItem[] }
 
 const INK = '#2a1d17'
+// nome comprido encolhe para caber na sacola
+const BAG_NAME = house.brand.kind === 'texto' ? Math.min(40, 370 / house.brand.text.length) : 40
 const COUNTER = 604 // altura do balcão
 const BAG = { left: 330, width: 300, top: 306, bottom: COUNTER }
 const BAG_MOUTH = { x: BAG.left + BAG.width / 2, y: BAG.top + 30 }
@@ -134,7 +136,7 @@ export default function OrderVideo({ number, items }: OrderVideoProps) {
   return (
     <AbsoluteFill
       style={{
-        background: 'radial-gradient(circle, rgb(42 29 23 / 0.1) 1.6px, transparent 2px) 0 0 / 18px 18px, #fbf3e4',
+        background: `radial-gradient(circle, rgb(42 29 23 / 0.1) 1.6px, transparent 2px) 0 0 / 18px 18px, ${palette.paper}`,
         fontFamily: "'Bricolage Grotesque Variable', system-ui, sans-serif",
         color: INK,
         overflow: 'hidden',
@@ -157,7 +159,7 @@ export default function OrderVideo({ number, items }: OrderVideoProps) {
           transform: `translateY(${(1 - title) * -30}px)`,
         }}
       >
-        <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '0.08em', color: '#c4321a' }}>PEDIDO Nº {number}</div>
+        <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '0.08em', color: palette.ketchup }}>PEDIDO Nº {number}</div>
         <div style={{ fontSize: 56, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>Tá na sacola!</div>
       </div>
 
@@ -182,7 +184,7 @@ export default function OrderVideo({ number, items }: OrderVideoProps) {
         </svg>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 96, display: 'grid', justifyItems: 'center', gap: 10 }}>
           <LogoMark size={92} />
-          <Wordmark height={40} color={INK} />
+          <Wordmark height={BAG_NAME} color={INK} />
         </div>
       </div>
 

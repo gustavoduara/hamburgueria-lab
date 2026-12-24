@@ -52,7 +52,7 @@ export default function ConfirmationPage() {
             <p className="muted">
               {house.demo
                 ? `Demonstração: o pedido não chega ${toHouse}. O WhatsApp abre para você escolher a conversa e ver como fica.`
-                : 'O WhatsApp abre com o pedido escrito. Confira, envie e mande o endereço na conversa.'}
+                : `O WhatsApp abre com o pedido escrito. Confira e envie${order.mode === 'entrega' ? '; depois mande o endereço na conversa' : ''}.`}
             </p>
             <a className="btn whatsapp" href={orderLink(message)} target="_blank" rel="noreferrer">
               <Icon name="chat" /> {house.demo ? 'Testar no meu WhatsApp' : 'Enviar pedido'}
