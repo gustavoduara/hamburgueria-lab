@@ -74,11 +74,17 @@ export function unitPrice(item: BagItem) {
   return findProduct(item.productId)!.option.choices.find((choice) => choice.id === item.choiceId)!.price
 }
 
+// Burger da casa do jeito que está no cardápio.
+export function isStandard(item: BagItem & { kind: 'burger' }) {
+  const base = findReadyBurger(item.base)
+  return !!base && sameBurger(base.config, item.config)
+}
+
 export function itemName(item: BagItem) {
   if (item.kind === 'product') return findProduct(item.productId)!.name
   const base = findReadyBurger(item.base)
   if (!base) return 'Burger montado por você'
-  return sameBurger(base.config, item.config) ? base.name : `${base.name} (personalizado)`
+  return isStandard(item) ? base.name : `${base.name} (personalizado)`
 }
 
 export function itemDetails(item: BagItem): string[] {

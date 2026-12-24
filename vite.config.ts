@@ -38,6 +38,7 @@ function housePlugin(house: House): Plugin {
     title: house.title,
     description: house.description,
     palette: paletteCss(house),
+    robots: house.demo ? 'noindex, nofollow' : 'index, follow',
     ...colors,
   }
   return {

@@ -2,14 +2,19 @@ import { lazy, Suspense, type CSSProperties } from 'react'
 import { Link } from 'wouter'
 import Icon from '../components/Icon'
 import ItemArt from '../components/ItemArt'
-import { money } from '../lib/money'
-import { getCustomerName, useLastOrder } from '../state/order'
+import ChatPreview from '../components/ChatPreview'
+import { house, toHouse } from '../house'
+import { feeLabel, money } from '../lib/money'
+import { getOrderNotes, useLastOrder } from '../state/order'
+import { orderLink, orderMessage } from '../state/whatsapp'
 import '../styles/bag.css'
 
 // A animação (Remotion) fica num arquivo à parte, baixado só nesta página.
 const OrderPlayer = lazy(() => import('../video/OrderPlayer'))
 
-// Confirmação do pedido simulado, com o resumo do que foi pedido.
+const real = house.order.kind === 'whatsapp'
+
+// Pedido pronto: animação, resumo e, nas casas que recebem pelo WhatsApp, a mensagem para enviar.
 export default function ConfirmationPage() {
   const order = useLastOrder()
   if (!order) {
@@ -23,19 +28,42 @@ export default function ConfirmationPage() {
       </div>
     )
   }
-  const name = getCustomerName()
+  const notes = getOrderNotes()
+  const { name } = notes
+  const message = orderMessage(order, notes)
   const firstBurger = order.lines.find((line) => line.art.kind === 'burger')
   return (
     <div className="wrap confirm">
       <span className="eyebrow">
-        <Icon name="check" size={16} /> Pedido nº {order.number} confirmado
+        <Icon name="check" size={16} /> Pedido nº {order.number} {real ? 'pronto para enviar' : 'confirmado'}
       </span>
-      <h1>{name ? `Valeu, ${name}!` : 'Valeu!'} Seu burger já vai pra chapa.</h1>
+      <h1>
+        {name ? `Valeu, ${name}!` : 'Valeu!'} {real ? 'Falta só mandar pra casa.' : 'Seu burger já vai pra chapa.'}
+      </h1>
       <p className="muted">
-        {order.mode === 'entrega' ? `Entrega em ${order.area} em ${order.eta}.` : `Retirada no balcão em ${order.eta}.`} Pagamento:{' '}
-        {order.payment === 'pix' ? 'Pix (simulado)' : 'na entrega (simulado)'}. É tudo de mentirinha: nada foi enviado nem
-        cobrado.
+        {order.mode === 'entrega' ? `Entrega: ${order.area}, ${order.eta}.` : `Retirada no balcão em ${order.eta}.`} Pagamento:{' '}
+        {order.payment === 'pix' ? 'Pix' : `na ${order.mode}`}
+        {real ? '.' : ' (simulado). É tudo de mentirinha: nada foi enviado nem cobrado.'}
       </p>
+      {real && (
+        <section className="send card" aria-label="Enviar o pedido">
+          <div className="send-action">
+            <h2>Envie pelo WhatsApp</h2>
+            <p className="muted">
+              {house.demo
+                ? `Demonstração: o pedido não chega ${toHouse}. O WhatsApp abre para você escolher a conversa e ver como fica.`
+                : 'O WhatsApp abre com o pedido escrito. Confira, envie e mande o endereço na conversa.'}
+            </p>
+            <a className="btn whatsapp" href={orderLink(message)} target="_blank" rel="noreferrer">
+              <Icon name="chat" /> {house.demo ? 'Testar no meu WhatsApp' : 'Enviar pedido'}
+            </a>
+          </div>
+          <div>
+            <p className="chat-title">É assim que chega para a casa</p>
+            <ChatPreview message={message} />
+          </div>
+        </section>
+      )}
       <div className="confirm-grid">
         <section className="confirm-video" aria-label="Animação do pedido indo para a embalagem">
           <Suspense
@@ -70,7 +98,7 @@ export default function ConfirmationPage() {
             </div>
             <div>
               <dt>{order.mode === 'entrega' ? 'Entrega' : 'Retirada'}</dt>
-              <dd>{order.fee ? money(order.fee) : 'grátis'}</dd>
+              <dd>{feeLabel(order.fee)}</dd>
             </div>
             <div className="total">
               <dt>Total</dt>

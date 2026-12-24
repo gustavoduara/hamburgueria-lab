@@ -3,7 +3,7 @@ import { LogoMark } from '../brand/Logo'
 import Icon from '../components/Icon'
 import ItemArt from '../components/ItemArt'
 import { findProduct } from '../data/products'
-import { neighborhoods } from '../data/restaurant'
+import { cheapestFee } from '../data/restaurant'
 import { money } from '../lib/money'
 import { countOf, itemDetails, itemName, removeItem, setQty, subtotalOf, unitPrice, useBag, type BagItem } from '../state/bag'
 import { Stepper } from './builder/parts'
@@ -17,7 +17,6 @@ const artOf = (item: BagItem) =>
 export default function BagPage() {
   const items = useBag()
   const subtotal = subtotalOf(items)
-  const cheapest = Math.min(...neighborhoods.map((area) => area.fee))
 
   if (!items.length) {
     return (
@@ -78,7 +77,7 @@ export default function BagPage() {
             </div>
             <div>
               <dt>Entrega</dt>
-              <dd className="muted">a partir de {money(cheapest)} ou retirada grátis</dd>
+              <dd className="muted">{cheapestFee === null ? 'taxa conforme o bairro' : `a partir de ${money(cheapestFee)}`} ou retirada grátis</dd>
             </div>
           </dl>
           <Link href="/finalizar" className="btn block">

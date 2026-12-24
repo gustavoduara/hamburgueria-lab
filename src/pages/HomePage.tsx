@@ -12,7 +12,7 @@ import { describeBurger } from '../burger/describe'
 import { burgerPrice } from '../burger/pricing'
 import { house } from '../house'
 import { buns, cheeses, meats, sauces, toppings } from '../data/ingredients'
-import { neighborhoods, openStatus, restaurant } from '../data/restaurant'
+import { cheapestFee, openStatus, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
 import { useReducedMotion } from '../lib/motionPreference'
 import { matches } from '../lib/text'
@@ -48,7 +48,6 @@ export default function HomePage() {
   const reduced = useReducedMotion()
   const sections = useRef(new Map<SectionId, HTMLElement>())
   const status = openStatus()
-  const cheapest = Math.min(...neighborhoods.map((n) => n.fee))
   const coverLayers = useMemo(() => layersOf(coverBurger, { withTop: true }), [])
 
   // a busca olha nomes, descrições e ingredientes dos burgers da casa
@@ -116,7 +115,7 @@ export default function HomePage() {
           {status.text}
         </span>
         <span>
-          <Icon name="bike" size={16} /> Entrega a partir de {money(cheapest)}
+          <Icon name="bike" size={16} /> {cheapestFee === null ? `Entrega em ${restaurant.city}` : `Entrega a partir de ${money(cheapestFee)}`}
         </span>
         <span>
           <Icon name="pin" size={16} /> {restaurant.district}

@@ -7,6 +7,10 @@ export const restaurant = house
 export const hours = house.hours
 export const neighborhoods = house.neighborhoods
 
+// Menor taxa de entrega, quando a casa informa alguma.
+const fees = neighborhoods.flatMap((area) => area.fee ?? [])
+export const cheapestFee = fees.length ? Math.min(...fees) : null
+
 const DAY = 24 * 60
 
 const minutesOf = (time: string) => {

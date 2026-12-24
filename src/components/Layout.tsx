@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Logo } from '../brand/Logo'
-import { house } from '../house'
+import { house, ofHouse } from '../house'
 import Icon, { type IconName } from './Icon'
 import { countOf, useBag } from '../state/bag'
 import { useToast } from '../state/toast'
@@ -96,6 +96,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         Pular para o conteúdo
       </a>
+
+      {house.demo && (
+        <p className="demo-bar">
+          Demonstração de proposta. <span>Este não é o site oficial {ofHouse}.</span>
+        </p>
+      )}
 
       <header className="topbar">
         <div className="wrap topbar-inner">

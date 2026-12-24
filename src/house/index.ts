@@ -7,5 +7,9 @@ import type { House } from './types'
 export const house: House = current
 export const palette = paletteOf(house)
 
+// "o Bar do Zé" -> "do Bar do Zé" e "ao Bar do Zé"; "a Empilha" -> "da Empilha" e "à Empilha"
+export const ofHouse = `d${house.the}`
+export const toHouse = `a${house.the}`.replace(/^aa /, 'à ')
+
 // Cada casa guarda as suas coisas no navegador com o próprio nome na frente.
 export const storageKey = (name: string) => `${house.id}:${name}`

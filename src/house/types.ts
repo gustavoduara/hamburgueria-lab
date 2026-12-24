@@ -38,7 +38,11 @@ export type Brand =
   // nome escrito com a fonte do site e um selo de hambúrguer nas cores da casa
   | { kind: 'texto'; text: string; badge?: 'redondo' | 'quadrado'; colors?: Partial<MarkColors> }
 
-export type Neighborhood = { id: string; name: string; fee: number; time: string }
+// Taxa null = a casa confirma na conversa.
+export type Neighborhood = { id: string; name: string; fee: number | null; time: string }
+
+// Para onde vai o pedido: lugar nenhum (simulado) ou o WhatsApp da casa, com DDI e DDD.
+export type OrderChannel = { kind: 'simulado' } | { kind: 'whatsapp'; phone: string }
 
 // Um dia pode ter vários turnos (almoço e janta). Horários como '18:30'; fechar às '00:00' é
 // meia-noite, e um fechamento menor que a abertura ('01:30') já é madrugada do dia seguinte.
@@ -80,6 +84,11 @@ export type House = {
   brand: Brand
   colors?: Partial<Record<PaletteName, string>>
   wall?: string // cor dos azulejos no 3D
+
+  order: OrderChannel
+  // proposta para um restaurante que ainda não contratou: mostra o aviso no topo, pede aos
+  // buscadores para não listar o site e tira o número da casa do botão do WhatsApp
+  demo?: boolean
 
   street: string
   district: string

@@ -11,6 +11,8 @@ const empilha: House = {
   description: 'Monte o seu hambúrguer e veja cada camada cair em 3D, da chapa até o embrulho. Projeto de portfólio de uma hamburgueria fictícia.',
   brand: { kind: 'empilha' },
 
+  order: { kind: 'simulado' },
+
   street: 'Rua das Chapas Quentes, 240',
   district: 'Vila Gergelim',
   city: 'Cidade Fictícia (SP)',

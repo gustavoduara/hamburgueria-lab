@@ -30,6 +30,20 @@
   transform: none;
 }
 
+/* aviso das demonstrações feitas para oferecer a um restaurante */
+.demo-bar {
+  padding: 6px var(--gutter);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.demo-bar span {
+  display: inline-block;
+}
+
 /* ----- topo ----- */
 .topbar {
   position: sticky;

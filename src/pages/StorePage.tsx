@@ -1,7 +1,7 @@
 import { LogoMark } from '../brand/Logo'
 import Icon from '../components/Icon'
 import { dayLabel, houseNow, hours, neighborhoods, openStatus, restaurant } from '../data/restaurant'
-import { money } from '../lib/money'
+import { feeLabel } from '../lib/money'
 import '../styles/store.css'
 
 // Mapa desenhado: ruas inventadas em volta da casa, com o selo da marca no lugar.
@@ -90,7 +90,7 @@ export default function StorePage() {
               <li key={area.id}>
                 <span>{area.name}</span>
                 <span className="muted">{area.time}</span>
-                <strong>{money(area.fee)}</strong>
+                <strong>{feeLabel(area.fee)}</strong>
               </li>
             ))}
           </ul>

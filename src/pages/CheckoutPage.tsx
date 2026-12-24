@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'wouter'
 import Icon from '../components/Icon'
-import { neighborhoods, restaurant } from '../data/restaurant'
-import { money } from '../lib/money'
+import { neighborhoods, openStatus, restaurant } from '../data/restaurant'
+import { house, ofHouse } from '../house'
+import { feeLabel, money } from '../lib/money'
 import { clearBag, itemName, subtotalOf, unitPrice, useBag } from '../state/bag'
 import { placeOrder, type Order } from '../state/order'
 import { loadingThen } from '../state/loader'
 import '../styles/bag.css'
 
-// Finalização simulada: não pede cartão, telefone nem endereço, e nada é enviado.
+const real = house.order.kind === 'whatsapp'
+
+// Finalização. Nunca pede cartão, telefone nem endereço. Conforme a casa, o pedido é só
+// simulado ou vira uma mensagem de WhatsApp, enviada pela própria pessoa na tela seguinte.
 export default function CheckoutPage() {
   const items = useBag()
   const [, navigate] = useLocation()
@@ -16,6 +20,8 @@ export default function CheckoutPage() {
   const [areaId, setAreaId] = useState(neighborhoods[0].id)
   const [payment, setPayment] = useState<Order['payment']>('pix')
   const [name, setName] = useState('')
+  const [note, setNote] = useState('')
+  const status = openStatus()
   const [sending, setSending] = useState(false)
   const area = neighborhoods.find((item) => item.id === areaId)!
   const subtotal = subtotalOf(items)
@@ -38,8 +44,8 @@ export default function CheckoutPage() {
     if (sending) return
     setSending(true)
     // a tela de carregamento cobre o "envio" e segue aberta até a confirmação chegar
-    loadingThen('Enviando o pedido...', 1100, () => {
-      placeOrder(items, { mode, area, payment, name }, restaurant.pickupTime)
+    loadingThen(real ? 'Escrevendo o pedido...' : 'Enviando o pedido...', 1100, () => {
+      placeOrder(items, { mode, area, payment, name, note }, restaurant.pickupTime)
       clearBag()
       navigate('/pedido')
     })
@@ -50,8 +56,16 @@ export default function CheckoutPage() {
       <h1>Finalizar pedido</h1>
       <p className="privacy" role="note">
         <Icon name="sparkle" size={18} />
-        Pedido de mentirinha: não pedimos cartão, telefone nem endereço, e nada é cobrado ou enviado.
+        {real
+          ? `O pedido vai pronto para o WhatsApp ${ofHouse}. O endereço e o pagamento você combina na conversa.`
+          : 'Pedido de mentirinha: não pedimos cartão, telefone nem endereço, e nada é cobrado ou enviado.'}
       </p>
+      {real && !status.open && (
+        <p className="closed-note" role="note">
+          <Icon name="clock" size={18} />
+          {status.text}. Você pode enviar o pedido agora, e a casa responde quando abrir.
+        </p>
+      )}
       <div className="checkout-grid">
         <form className="checkout-form" onSubmit={submit} id="finalizar">
           <fieldset>
@@ -61,7 +75,7 @@ export default function CheckoutPage() {
                 <input type="radio" name="modo" checked={mode === 'entrega'} onChange={() => setMode('entrega')} />
                 <span>
                   <strong>Entrega</strong>
-                  <small>Escolha o bairro (todos fictícios)</small>
+                  <small>{real ? 'Escolha o bairro' : 'Escolha o bairro (todos fictícios)'}</small>
                 </span>
               </label>
               <label className="radio-card">
@@ -80,7 +94,7 @@ export default function CheckoutPage() {
                 <select value={areaId} onChange={(event) => setAreaId(event.target.value)}>
                   {neighborhoods.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name} · {money(item.fee)} · {item.time}
+                      {item.name} · {item.fee === null ? 'taxa a confirmar' : money(item.fee)} · {item.time}
                     </option>
                   ))}
                 </select>
@@ -94,15 +108,18 @@ export default function CheckoutPage() {
               <label className="radio-card">
                 <input type="radio" name="pagamento" checked={payment === 'pix'} onChange={() => setPayment('pix')} />
                 <span>
-                  <strong>Pix (simulado)</strong>
-                  <small>Nenhum código de verdade é gerado</small>
+                  <strong>{real ? 'Pix' : 'Pix (simulado)'}</strong>
+                  <small>{real ? 'A casa manda a chave na conversa' : 'Nenhum código de verdade é gerado'}</small>
                 </span>
               </label>
               <label className="radio-card">
                 <input type="radio" name="pagamento" checked={payment === 'na-entrega'} onChange={() => setPayment('na-entrega')} />
                 <span>
-                  <strong>Pagar na entrega (simulado)</strong>
-                  <small>Cartão ou dinheiro, só de faz de conta</small>
+                  <strong>
+                    Pagar na {mode}
+                    {!real && ' (simulado)'}
+                  </strong>
+                  <small>{real ? 'Cartão ou dinheiro' : 'Cartão ou dinheiro, só de faz de conta'}</small>
                 </span>
               </label>
             </div>
@@ -114,7 +131,22 @@ export default function CheckoutPage() {
               Nome ou apelido (opcional)
               <input value={name} onChange={(event) => setName(event.target.value)} maxLength={30} autoComplete="off" placeholder="Ex.: Ana" />
             </label>
-            <small className="muted">Usado só na tela de confirmação. Não fica salvo.</small>
+            <small className="muted">{real ? 'Vai só na mensagem do pedido.' : 'Usado só na tela de confirmação.'} Não fica salvo.</small>
+          </fieldset>
+
+          <fieldset>
+            <legend>Alguma observação?</legend>
+            <label className="field">
+              Para a cozinha (opcional)
+              <textarea
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                maxLength={200}
+                rows={2}
+                autoComplete="off"
+                placeholder="Ex.: sem cebola, troco para R$ 100"
+              />
+            </label>
           </fieldset>
         </form>
 
@@ -137,15 +169,18 @@ export default function CheckoutPage() {
             </div>
             <div>
               <dt>{mode === 'entrega' ? `Entrega (${area.name})` : 'Retirada'}</dt>
-              <dd>{fee ? money(fee) : 'grátis'}</dd>
+              <dd>{feeLabel(fee)}</dd>
             </div>
             <div className="total">
               <dt>Total</dt>
-              <dd>{money(subtotal + fee)}</dd>
+              <dd>
+                {money(subtotal + (fee ?? 0))}
+                {fee === null && <small> + entrega</small>}
+              </dd>
             </div>
           </dl>
           <button type="submit" form="finalizar" className="btn block" disabled={sending}>
-            Enviar pedido simulado
+            {real ? 'Conferir e enviar' : 'Enviar pedido simulado'}
           </button>
         </aside>
       </div>
