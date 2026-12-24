@@ -1,6 +1,6 @@
 import { LogoMark } from '../brand/Logo'
 import Icon from '../components/Icon'
-import { hours, neighborhoods, openStatus, restaurant, shiftLabel } from '../data/restaurant'
+import { dayLabel, houseNow, hours, neighborhoods, openStatus, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
 import '../styles/store.css'
 
@@ -26,7 +26,7 @@ function MapArt() {
 
 export default function StorePage() {
   const status = openStatus()
-  const today = new Date().getDay()
+  const today = houseNow().day
   return (
     <div className="wrap store">
       <header className="store-head">
@@ -74,7 +74,7 @@ export default function StorePage() {
                   {entry.name}
                   {entry.day === today && <span className="tag">hoje</span>}
                 </span>
-                <span>{shiftLabel(entry.shift)}</span>
+                <span>{dayLabel(entry)}</span>
               </li>
             ))}
           </ul>

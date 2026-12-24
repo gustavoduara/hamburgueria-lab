@@ -40,8 +40,10 @@ export type Brand =
 
 export type Neighborhood = { id: string; name: string; fee: number; time: string }
 
-type Shift = { open: number; close: number } // horas, fechando às 24 = meia-noite
-export type HouseDay = { day: number; name: string; shift: Shift | null } // 0 = domingo
+// Um dia pode ter vários turnos (almoço e janta). Horários como '18:30'; fechar às '00:00' é
+// meia-noite, e um fechamento menor que a abertura ('01:30') já é madrugada do dia seguinte.
+export type Shift = [open: string, close: string]
+export type HouseDay = { day: number; name: string; shifts: Shift[] } // 0 = domingo, sem turno = fechado
 
 // Burger da casa. A receita usa só o que muda em relação ao hambúrguer vazio.
 export type HouseBurger = {
@@ -82,6 +84,7 @@ export type House = {
   mapUrl?: string // sem ele, a página da casa mostra o mapa ilustrado
   pickupTime: string
   hours: HouseDay[]
+  closedOn?: string[] // dias fechados fora do normal, como '2026-12-25'
   hoursNote?: string
   neighborhoods: Neighborhood[]
   neighborhoodsNote?: string
