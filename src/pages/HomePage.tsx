@@ -9,7 +9,7 @@ import MenuRow from '../components/MenuRow'
 import { categoryNames, fromPrice, products, type Category } from '../data/products'
 import { readyBurgers } from '../data/readyBurgers'
 import { describeBurger } from '../burger/describe'
-import { priceOf } from '../burger/pricing'
+import { burgerPrice } from '../burger/pricing'
 import { house } from '../house'
 import { buns, cheeses, meats, sauces, toppings } from '../data/ingredients'
 import { neighborhoods, openStatus, restaurant } from '../data/restaurant'
@@ -55,7 +55,7 @@ export default function HomePage() {
   const burgerResults = useMemo(
     () =>
       query.trim()
-        ? readyBurgers.filter((burger) => matches(query, burger.name, burger.description, describeBurger(burger.config).join(' '), 'burger hamburguer'))
+        ? readyBurgers.filter((burger) => matches(query, burger.name, burger.description, describeBurger(burger.config, burger.extras).join(' '), 'burger hamburguer'))
         : [],
     [query],
   )
@@ -87,7 +87,7 @@ export default function HomePage() {
       href={`/burger/${burger.id}`}
       name={burger.name}
       description={burger.description}
-      price={money(priceOf(burger.config).total)}
+      price={money(burgerPrice(burger.config, burger))}
       art={<BurgerArt layers={layersOf(burger.config, { withTop: true })} flag={burger.config.flag} />}
       tags={burger.tags}
     />

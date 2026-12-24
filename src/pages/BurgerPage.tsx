@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'wouter'
 import { describeBurger } from '../burger/describe'
 import { layersOf } from '../burger/layers'
-import { priceOf } from '../burger/pricing'
+import { burgerPrice } from '../burger/pricing'
 import Icon from '../components/Icon'
 import { findReadyBurger } from '../data/readyBurgers'
 import { money } from '../lib/money'
@@ -26,7 +26,7 @@ export default function BurgerPage() {
   const layers = useMemo(() => (burger ? layersOf(burger.config, { withTop: true }) : []), [burger])
   if (!burger) return <NotFoundPage />
 
-  const price = priceOf(burger.config).total
+  const price = burgerPrice(burger.config, burger)
   const label = `${burger.name} em 3D, com ${layers.map((layer) => layer.name).join(', ')}`
 
   return (
@@ -55,7 +55,7 @@ export default function BurgerPage() {
           <h1>{burger.name}</h1>
           <p className="muted">{burger.description}</p>
           <ul className="burger-parts">
-            {describeBurger(burger.config).map((line) => (
+            {describeBurger(burger.config, burger.extras).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

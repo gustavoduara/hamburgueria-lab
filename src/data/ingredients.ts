@@ -29,7 +29,7 @@ export type Bun = Option<BunId> & {
   crumb: string
   seeds: 'branco' | 'fuba' | null
 }
-export type Meat = Option<MeatId> & { hasDoneness: boolean; weight: string }
+export type Meat = Option<MeatId> & { hasDoneness: boolean; fixedDoneness?: Doneness; note?: string; weight: string }
 export type Topping = Option<ToppingId> & { group: 'salada' | 'extra'; max: number }
 
 // Sem ajuste, a lista inteira. Com ajuste, só o que a casa escreveu, na ordem dela.

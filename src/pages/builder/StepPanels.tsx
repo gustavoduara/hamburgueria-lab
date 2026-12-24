@@ -14,12 +14,13 @@ import {
   type StepId,
   type Topping,
 } from '../../data/ingredients'
-import { canAddTopping, countOf, sliceCount, type BurgerConfig } from '../../burger/config'
+import { canAddTopping, countOf, effectiveDoneness, sliceCount, type BurgerConfig } from '../../burger/config'
 import type { BuilderAction } from '../../burger/builderReducer'
 import { describeBurger } from '../../burger/describe'
-import { priceOf } from '../../burger/pricing'
+import { burgerPrice, priceChanges, priceOf } from '../../burger/pricing'
+import type { ReadyBurger } from '../../data/readyBurgers'
 import { LayerArt } from '../../components/art/BurgerArt'
-import { money, plusPrice } from '../../lib/money'
+import { changePrice, money, plusPrice } from '../../lib/money'
 import { Counter, OptionCard, Segmented, Stepper, sample } from './parts'
 
 const kindOf: Record<Topping['id'], Parameters<typeof sample>[0]> = {
@@ -37,14 +38,24 @@ const kindOf: Record<Topping['id'], Parameters<typeof sample>[0]> = {
 const free = sauces.filter((sauce) => sauce.price === 0).map((sauce) => sauce.name.toLowerCase())
 const freeSauces = free.length ? `Sem custo: ${free.join(' e ')}.` : ''
 
+const parts: [StepId, string][] = [
+  ['pao', 'Pão'],
+  ['carne', 'Carnes'],
+  ['queijo', 'Queijos'],
+  ['extras', 'Saladas e extras'],
+  ['molhos', 'Molhos'],
+  ['final', 'Finalização'],
+]
+
 type PanelProps = {
   step: StepId
   config: BurgerConfig
+  base?: ReadyBurger
   dispatch: Dispatch<BuilderAction>
   notify: (message: string) => void
 }
 
-export default function StepPanel({ step, config, dispatch, notify }: PanelProps) {
+export default function StepPanel({ step, config, base, dispatch, notify }: PanelProps) {
   switch (step) {
     case 'pao':
       return (
@@ -85,16 +96,17 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
               ))}
             </div>
           </fieldset>
+          {meat?.note && <p className="hint">{meat.note}</p>}
           {meats.some((option) => option.hasDoneness) && <fieldset>
             <legend>Ponto</legend>
             <Segmented
               label="Ponto da carne"
               options={donenessOptions}
-              value={meat && !meat.hasDoneness ? 'bem' : config.doneness}
+              value={effectiveDoneness(config)}
               onChange={(value) => dispatch({ type: 'doneness', value })}
               disabled={meat ? !meat.hasDoneness : false}
             />
-            {meat && !meat.hasDoneness && (
+            {meat && !meat.hasDoneness && !meat.note && (
               <p className="hint">{meat.name} sai sempre bem passado, por segurança.</p>
             )}
           </fieldset>}
@@ -246,7 +258,9 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
     }
 
     case 'final': {
-      const prices = priceOf(config)
+      const listed = base?.price !== undefined ? base : undefined
+      const prices = listed ? priceChanges(config, listed) : priceOf(config)
+      const label = listed ? changePrice : money
       return (
         <div className="step-groups">
           <fieldset>
@@ -290,38 +304,26 @@ export default function StepPanel({ step, config, dispatch, notify }: PanelProps
           <section className="review card" aria-label="Resumo do seu burger">
             <h3>Seu burger</h3>
             <ul>
-              {describeBurger(config).map((line) => (
+              {describeBurger(config, base?.extras).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
             <dl>
-              <div>
-                <dt>Pão</dt>
-                <dd>{money(prices.pao)}</dd>
-              </div>
-              <div>
-                <dt>Carnes</dt>
-                <dd>{money(prices.carne)}</dd>
-              </div>
-              <div>
-                <dt>Queijos</dt>
-                <dd>{money(prices.queijo)}</dd>
-              </div>
-              <div>
-                <dt>Saladas e extras</dt>
-                <dd>{money(prices.extras)}</dd>
-              </div>
-              <div>
-                <dt>Molhos</dt>
-                <dd>{money(prices.molhos)}</dd>
-              </div>
-              <div>
-                <dt>Finalização</dt>
-                <dd>{money(prices.final)}</dd>
-              </div>
+              {listed && (
+                <div>
+                  <dt>{listed.name}</dt>
+                  <dd>{money(listed.price!)}</dd>
+                </div>
+              )}
+              {parts.map(([part, name]) => (
+                <div key={part}>
+                  <dt>{name}</dt>
+                  <dd>{label(prices[part])}</dd>
+                </div>
+              ))}
               <div className="review-total">
                 <dt>Total</dt>
-                <dd>{money(prices.total)}</dd>
+                <dd>{money(burgerPrice(config, listed))}</dd>
               </div>
             </dl>
           </section>

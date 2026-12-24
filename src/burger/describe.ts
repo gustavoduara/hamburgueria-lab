@@ -11,7 +11,7 @@ import {
 import { countOf, effectiveDoneness, type BurgerConfig } from './config'
 
 // Resumo em frases curtas, usado na sacola, na finalização e na confirmação.
-export function describeBurger(config: BurgerConfig): string[] {
+export function describeBurger(config: BurgerConfig, more: string[] = []): string[] {
   const lines: string[] = []
   const bun = findBun(config.bun)
   const meat = findMeat(config.meat)
@@ -36,6 +36,7 @@ export function describeBurger(config: BurgerConfig): string[] {
     )
   }
   if (config.sauces.length) lines.push(config.sauces.map((id) => findSauce(id).name).join(' e '))
+  if (more.length) lines.push(`Leva também: ${more.join(', ').toLowerCase()}`)
   const extras = [wraps.find((wrap) => wrap.id === config.wrap)!.name]
   if (config.flag) extras.push('bandeirinha')
   lines.push(`Embrulho: ${extras.join(', ')}`)

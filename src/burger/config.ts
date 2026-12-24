@@ -46,9 +46,10 @@ export const emptyBurger: BurgerConfig = {
 
 export const countOf = <T,>(list: readonly T[], item: T) => list.filter((entry) => entry === item).length
 
-// Frango e vegetal não têm ponto: saem sempre bem passados.
+// Carne sem escolha de ponto sai sempre igual: bem passada, ou no ponto que a casa definiu.
 export function effectiveDoneness(config: BurgerConfig): Doneness {
-  return findMeat(config.meat)?.hasDoneness === false ? 'bem' : config.doneness
+  const meat = findMeat(config.meat)
+  return meat && !meat.hasDoneness ? (meat.fixedDoneness ?? 'bem') : config.doneness
 }
 
 // Cada queijo escolhido vira uma fatia em cada carne.

@@ -12,11 +12,11 @@ import { WRAP_SECONDS } from '../stage/timing'
 import { supportsWebGL } from '../stage/webgl'
 import { prefersReducedMotion } from '../lib/motionPreference'
 import { layersOf } from '../burger/layers'
-import { priceOf } from '../burger/pricing'
+import { burgerPrice, priceChanges, priceOf } from '../burger/pricing'
 import Icon from '../components/Icon'
 import BurgerStage from '../stage/BurgerStage'
 import PriceTicker from '../components/PriceTicker'
-import { money } from '../lib/money'
+import { changePrice, money } from '../lib/money'
 import { storageKey } from '../house'
 import { readJSON, removeKey, writeJSON } from '../lib/storage'
 import { useReducedMotion } from '../lib/motionPreference'
@@ -75,7 +75,10 @@ export default function BuilderPage() {
   const index = steps.findIndex((item) => item.id === step)
   const info = steps[index]
   const next = steps[index + 1]
-  const prices = useMemo(() => priceOf(config), [config])
+  // burger com preço de cardápio: cada etapa mostra só a diferença do que foi trocado
+  const listed = preset?.price !== undefined ? preset : undefined
+  const total = burgerPrice(config, listed)
+  const stepPrice = listed ? changePrice(priceChanges(config, listed)[step]) : money(priceOf(config)[step])
   const layers = useMemo(() => layersOf(config, { withTop: step === 'final' }), [config, step])
   const missing = missingSteps(config)
   const blocked = info.required && missing.includes(step)
@@ -211,8 +214,8 @@ export default function BuilderPage() {
             <h2>{info.title}</h2>
             <p className="hint">{info.rule}</p>
           </div>
-          <span className="step-price" aria-label={`Nesta etapa: ${money(prices[step])}`}>
-            {money(prices[step])}
+          <span className="step-price" aria-label={`Nesta etapa: ${stepPrice}`}>
+            {stepPrice}
           </span>
         </div>
 
@@ -220,15 +223,15 @@ export default function BuilderPage() {
           {notice}
         </p>
 
-        <StepPanel step={step} config={config} dispatch={dispatch} notify={setNotice} />
+        <StepPanel step={step} base={preset} config={config} dispatch={dispatch} notify={setNotice} />
       </section>
 
       <div className={next ? 'builder-bar' : 'builder-bar is-last'}>
         <div className="bar-total">
           <small>Total</small>
-          <PriceTicker cents={prices.total} className="bar-price" />
+          <PriceTicker cents={total} className="bar-price" />
           <span className="sr-only" aria-live="polite">
-            Total: {money(prices.total)}
+            Total: {money(total)}
           </span>
         </div>
         <div className="bar-actions">

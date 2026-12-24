@@ -5,3 +5,6 @@ export const money = (cents: number) => formatter.format(cents / 100)
 
 // Para preços de adicionais: "grátis" ou "+ R$ 2,50".
 export const plusPrice = (cents: number) => (cents === 0 ? 'grátis' : `+ ${money(cents)}`)
+
+// Diferença em relação ao burger da casa: "incluso", "+ R$ 5,00" ou "- R$ 3,00".
+export const changePrice = (cents: number) => (cents === 0 ? 'incluso' : `${cents > 0 ? '+' : '-'} ${money(Math.abs(cents))}`)

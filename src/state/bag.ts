@@ -1,6 +1,6 @@
 import { sanitizeBurger, type BurgerConfig } from '../burger/config'
 import { describeBurger } from '../burger/describe'
-import { priceOf } from '../burger/pricing'
+import { burgerPrice } from '../burger/pricing'
 import { findProduct } from '../data/products'
 import { findReadyBurger } from '../data/readyBurgers'
 import { storageKey } from '../house'
@@ -70,7 +70,7 @@ export const clearBag = () => bag.set([])
 // ----- informações de cada item -----
 
 export function unitPrice(item: BagItem) {
-  if (item.kind === 'burger') return priceOf(item.config).total
+  if (item.kind === 'burger') return burgerPrice(item.config, findReadyBurger(item.base))
   return findProduct(item.productId)!.option.choices.find((choice) => choice.id === item.choiceId)!.price
 }
 
@@ -82,7 +82,7 @@ export function itemName(item: BagItem) {
 }
 
 export function itemDetails(item: BagItem): string[] {
-  if (item.kind === 'burger') return describeBurger(item.config)
+  if (item.kind === 'burger') return describeBurger(item.config, findReadyBurger(item.base)?.extras)
   const product = findProduct(item.productId)!
   if (product.option.choices.length < 2) return []
   return [`${product.option.label}: ${product.option.choices.find((choice) => choice.id === item.choiceId)!.name}`]

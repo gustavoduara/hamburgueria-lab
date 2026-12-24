@@ -52,6 +52,10 @@ export type HouseBurger = {
   description: string
   tags?: string[]
   recipe: Partial<BurgerConfig>
+  // preço do cardápio da casa. Sem ele, o preço é a soma dos ingredientes.
+  price?: number
+  // o que vai no burger mas o montador não desenha ("cebola caramelizada")
+  extras?: string[]
 }
 
 // Ajustes nos ingredientes do montador: quando a lista existe, só o que está nela aparece,
