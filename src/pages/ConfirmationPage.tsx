@@ -3,7 +3,7 @@ import { Link } from 'wouter'
 import Icon from '../components/Icon'
 import ItemArt from '../components/ItemArt'
 import ChatPreview from '../components/ChatPreview'
-import { house, toHouse } from '../house'
+import { dish, house, toHouse } from '../house'
 import { feeLabel, money } from '../lib/money'
 import { getOrderNotes, useLastOrder } from '../state/order'
 import { orderLink, orderMessage } from '../state/whatsapp'
@@ -38,7 +38,7 @@ export default function ConfirmationPage() {
         <Icon name="check" size={16} /> Pedido nº {order.number} {real ? 'pronto para enviar' : 'confirmado'}
       </span>
       <h1>
-        {name ? `Valeu, ${name}!` : 'Valeu!'} {real ? 'Falta só mandar pra casa.' : 'Seu burger já vai pra chapa.'}
+        {name ? `Valeu, ${name}!` : 'Valeu!'} {real ? 'Falta só mandar pra casa.' : `Seu ${dish} já vai pra chapa.`}
       </h1>
       <p className="muted">
         {order.mode === 'entrega' ? `Entrega: ${order.area}, ${order.eta}.` : `Retirada no balcão em ${order.eta}.`} Pagamento:{' '}

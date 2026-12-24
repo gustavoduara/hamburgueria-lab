@@ -7,7 +7,7 @@
   min-height: 48px;
   padding: 10px 20px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--ketchup);
   box-shadow: var(--pop);
   color: #fff;
@@ -24,7 +24,7 @@
 
 .btn:active {
   box-shadow: 0 0 0 var(--ink);
-  transform: translate(3px, 3px);
+  transform: translate(var(--push));
 }
 
 .btn:disabled,
@@ -43,7 +43,7 @@
 }
 
 .btn.mustard:hover {
-  background: #ffcd55;
+  background: var(--mustard-soft);
 }
 
 .btn.ghost {
@@ -79,7 +79,7 @@
   min-height: 38px;
   padding: 6px 14px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
   font-weight: 650;
   white-space: nowrap;
@@ -90,8 +90,8 @@
   align-items: center;
   gap: 4px;
   padding: 2px 9px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
+  border: var(--line-thin);
+  border-radius: var(--pill);
   background: var(--mustard-soft);
   font-size: 0.75rem;
   font-weight: 750;
@@ -128,7 +128,7 @@
   align-items: center;
   overflow: hidden;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
 }
 

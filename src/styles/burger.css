@@ -12,7 +12,7 @@
   justify-self: start;
   padding: 6px 12px 6px 8px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
   font-weight: 750;
   text-decoration: none;
@@ -34,7 +34,7 @@
   overflow: hidden;
   border: var(--line);
   border-radius: var(--radius-l);
-  background: var(--halftone), radial-gradient(circle at 50% 62%, #ffe7a3 0%, #ffcc4d 55%, #f5ad1f 100%);
+  background: var(--halftone), var(--stage);
   box-shadow: var(--pop);
 }
 

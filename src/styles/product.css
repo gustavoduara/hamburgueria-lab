@@ -12,7 +12,7 @@
   justify-self: start;
   padding: 6px 12px 6px 8px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
   font-weight: 750;
   text-decoration: none;

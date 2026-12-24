@@ -10,7 +10,7 @@ import { categoryNames, fromPrice, products, type Category } from '../data/produ
 import { readyBurgers } from '../data/readyBurgers'
 import { describeBurger } from '../burger/describe'
 import { burgerPrice } from '../burger/pricing'
-import { house } from '../house'
+import { capital, dish, dishes, house } from '../house'
 import { buns, cheeses, meats, sauces, toppings } from '../data/ingredients'
 import { cheapestFee, openStatus, restaurant } from '../data/restaurant'
 import { money } from '../lib/money'
@@ -54,7 +54,7 @@ export default function HomePage() {
   const burgerResults = useMemo(
     () =>
       query.trim()
-        ? readyBurgers.filter((burger) => matches(query, burger.name, burger.description, describeBurger(burger.config, burger.extras).join(' '), 'burger hamburguer'))
+        ? readyBurgers.filter((burger) => matches(query, burger.name, burger.description, describeBurger(burger.config, burger.extras).join(' '), 'burger hamburguer xis'))
         : [],
     [query],
   )
@@ -66,7 +66,7 @@ export default function HomePage() {
 
   const chips: { id: SectionId; label: string }[] = [
     { id: 'monte', label: 'Monte o seu' },
-    { id: 'burgers', label: 'Burgers da casa' },
+    { id: 'burgers', label: `${capital(dishes)} da casa` },
     ...categories.map((id) => ({ id, label: categoryNames[id] })),
   ]
 
@@ -132,7 +132,7 @@ export default function HomePage() {
             <p>{house.cover.text}</p>
             <div className="cover-actions">
               <Link href="/montar" className="btn">
-                <Icon name="burger" /> Montar meu burger
+                <Icon name="burger" /> Montar meu {dish}
               </Link>
               <button type="button" className="btn ghost" onClick={() => jump('burgers')}>
                 Ver cardápio
@@ -140,7 +140,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="cover-art">
-            <BurgerArt layers={coverLayers} flag className="cover-burger" stagger={!reduced} />
+            <BurgerArt layers={coverLayers} flag={coverBurger.flag} className="cover-burger" stagger={!reduced} />
           </div>
         </div>
       </section>
@@ -202,7 +202,7 @@ export default function HomePage() {
             <Link href="/montar" className="build-card">
               <span className="build-card-text">
                 <span className="tag red">Montador 3D</span>
-                <strong id="monte-titulo">Monte o seu burger</strong>
+                <strong id="monte-titulo">Monte o seu {dish}</strong>
                 <span>
                   {builderSummary} e {toppings.length + sauces.length} coberturas. Você vê cada camada cair na hora.
                 </span>
@@ -217,8 +217,9 @@ export default function HomePage() {
           </section>
 
           <section className="wrap menu-section" ref={register('burgers')} aria-labelledby="burgers-titulo">
-            <h2 id="burgers-titulo">Burgers da casa</h2>
+            <h2 id="burgers-titulo">{capital(dishes)} da casa</h2>
             <p className="muted section-note">Toque em um para ver a montagem em 3D. Dá para personalizar qualquer um.</p>
+            {house.menuNote && <p className="menu-note">{house.menuNote}</p>}
             <ul className="menu-list">{readyBurgers.map(burgerRow)}</ul>
           </section>
 

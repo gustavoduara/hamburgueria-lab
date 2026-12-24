@@ -19,7 +19,7 @@
   z-index: 100;
   padding: 8px 14px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--mustard);
   font-weight: 700;
   text-decoration: none;
@@ -91,7 +91,7 @@
 .topnav a {
   padding: 8px 14px;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--pill);
   font-weight: 650;
   text-decoration: none;
 }
@@ -114,7 +114,7 @@
   min-height: 42px;
   padding: 6px 14px 6px 12px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
   box-shadow: var(--pop);
   font-weight: 750;
@@ -124,7 +124,7 @@
 
 .bag-button:active {
   box-shadow: 0 0 0 var(--ink);
-  transform: translate(3px, 3px);
+  transform: translate(var(--push));
 }
 
 .bag-count {
@@ -133,7 +133,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--ketchup);
   color: #fff;
   font-size: 0.78rem;
@@ -322,7 +322,7 @@
   max-width: 100%;
   padding: 10px 16px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--ink);
   box-shadow: 3px 3px 0 var(--mustard);
   color: var(--paper);
@@ -398,7 +398,7 @@
 .footer-toggle {
   padding: 8px 14px;
   border: 1.5px solid #e7d9c6;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: transparent;
   color: var(--paper);
   font-size: 0.88rem;

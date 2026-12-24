@@ -32,7 +32,7 @@
   place-items: center;
   width: 72px;
   height: 72px;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: 14px;
   background: var(--halftone), var(--paper-deep);
 }
@@ -174,7 +174,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: 12px;
   cursor: pointer;
 }
@@ -211,7 +211,7 @@
   min-width: 0;
   min-height: 46px;
   padding: 8px 12px;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: 12px;
   background: #fff;
   font-weight: 500;
@@ -306,7 +306,7 @@
 /* balão de conversa */
 .chat {
   padding: 14px;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: var(--radius);
   background: #e6ddd3;
 }

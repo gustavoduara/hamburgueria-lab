@@ -11,5 +11,10 @@ export const palette = paletteOf(house)
 export const ofHouse = `d${house.the}`
 export const toHouse = `a${house.the}`.replace(/^aa /, 'à ')
 
+// Nome do lanche: "burger"/"burgers" ou "xis", que não muda no plural.
+export const dish = house.dish ?? 'burger'
+export const dishes = dish === 'xis' ? 'xis' : 'burgers'
+export const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
+
 // Cada casa guarda as suas coisas no navegador com o próprio nome na frente.
 export const storageKey = (name: string) => `${house.id}:${name}`

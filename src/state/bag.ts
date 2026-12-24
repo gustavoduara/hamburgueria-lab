@@ -3,7 +3,7 @@ import { describeBurger } from '../burger/describe'
 import { burgerPrice } from '../burger/pricing'
 import { findProduct } from '../data/products'
 import { findReadyBurger } from '../data/readyBurgers'
-import { storageKey } from '../house'
+import { capital, dish, storageKey } from '../house'
 import { readJSON, writeJSON } from '../lib/storage'
 import { createStore, newId, useStore } from './store'
 
@@ -83,7 +83,7 @@ export function isStandard(item: BagItem & { kind: 'burger' }) {
 export function itemName(item: BagItem) {
   if (item.kind === 'product') return findProduct(item.productId)!.name
   const base = findReadyBurger(item.base)
-  if (!base) return 'Burger montado por você'
+  if (!base) return `${capital(dish)} montado por você`
   return isStandard(item) ? base.name : `${base.name} (personalizado)`
 }
 

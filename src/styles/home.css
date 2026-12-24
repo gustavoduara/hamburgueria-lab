@@ -27,8 +27,14 @@
   overflow: hidden;
   border: var(--line);
   border-radius: var(--radius-l);
-  background: var(--halftone), var(--mustard);
+  background: var(--halftone), var(--cover);
   box-shadow: var(--pop-l);
+  color: var(--cover-ink);
+}
+
+.cover-card .btn:not(.ghost) {
+  background: var(--cover-button);
+  color: var(--cover-button-ink);
 }
 
 .cover-text {
@@ -38,7 +44,7 @@
 }
 
 .cover-text .eyebrow {
-  color: var(--ink);
+  color: var(--cover-ink);
 }
 
 .cover-text p {
@@ -77,6 +83,13 @@
   }
 }
 
+.menu-note {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--mustard-soft);
+  font-size: 0.88rem;
+}
+
 /* ----- busca e categorias ----- */
 .menu-tools {
   position: sticky;
@@ -95,7 +108,7 @@
   min-height: 50px;
   padding: 0 8px 0 14px;
   border: var(--line);
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--card);
 }
 
@@ -185,7 +198,7 @@
 
 .menu-row:active {
   box-shadow: 0 0 0 var(--ink);
-  transform: translate(3px, 3px);
+  transform: translate(var(--push));
 }
 
 .menu-row-text {
@@ -219,7 +232,7 @@
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: 14px;
   background: var(--halftone), var(--paper-deep);
 }
@@ -238,7 +251,7 @@
   border: var(--line);
   border-radius: var(--radius-l);
   background: var(--ink);
-  box-shadow: 5px 5px 0 var(--ketchup);
+  box-shadow: var(--pop-accent);
   color: var(--paper);
   text-decoration: none;
 }

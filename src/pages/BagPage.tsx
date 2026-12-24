@@ -1,4 +1,5 @@
 import { Link } from 'wouter'
+import { dish } from '../house'
 import { LogoMark } from '../brand/Logo'
 import Icon from '../components/Icon'
 import ItemArt from '../components/ItemArt'
@@ -23,10 +24,10 @@ export default function BagPage() {
       <div className="wrap bag-empty">
         <LogoMark size={96} />
         <h1>Sua sacola está vazia</h1>
-        <p className="muted">Monte um burger do seu jeito ou escolha um da casa.</p>
+        <p className="muted">Monte um {dish} do seu jeito ou escolha um da casa.</p>
         <div className="bag-empty-actions">
           <Link href="/montar" className="btn">
-            <Icon name="burger" /> Montar meu burger
+            <Icon name="burger" /> Montar meu {dish}
           </Link>
           <Link href="/" className="btn ghost">
             Ver cardápio

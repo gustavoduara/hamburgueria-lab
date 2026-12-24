@@ -1,4 +1,5 @@
 /* ===== identidade da Empilha =====
+   As cores de cada casa entram por cima destas (ver house/palette.ts).
    Cores de lanchonete: carvão da chapa, papel kraft, mostarda e ketchup.
    Cartões e botões têm contorno escuro e sombra deslocada, como adesivos. */
 :root {
@@ -24,8 +25,12 @@
   --radius: 16px;
   --radius-l: 24px;
   --line: 2px solid var(--ink);
+  --line-thin: 1.5px solid var(--ink);
+  --pill: 999px; /* cantos dos botões e etiquetas */
+  --push: 3px, 3px; /* quanto o botão desce ao ser tocado */
   --pop: 3px 3px 0 var(--ink);
   --pop-l: 5px 5px 0 var(--ink);
+  --pop-accent: 5px 5px 0 var(--ketchup);
 
   --gutter: 16px;
   --max: 1160px;

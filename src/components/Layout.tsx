@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'wouter'
 import { Logo } from '../brand/Logo'
-import { house, ofHouse } from '../house'
+import { dish, house, ofHouse } from '../house'
 import Icon, { type IconName } from './Icon'
 import { countOf, useBag } from '../state/bag'
 import { useToast } from '../state/toast'
@@ -30,7 +30,7 @@ const tabLinks = [mainLinks[0], mainLinks[1], bagLink, mainLinks[2]]
 // Texto da tela de carregamento conforme a página que está abrindo.
 function loadingLabel(location: string) {
   if (location.startsWith('/montar')) return 'Acendendo a chapa...'
-  if (location.startsWith('/burger/')) return 'Abrindo o burger...'
+  if (location.startsWith('/burger/')) return `Abrindo o ${dish}...`
   if (location.startsWith('/produto/')) return 'Abrindo o produto...'
   if (location === '/sacola') return 'Abrindo a sacola...'
   if (location === '/finalizar') return 'Preparando a finalização...'

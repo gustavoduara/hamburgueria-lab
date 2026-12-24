@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'wouter'
+import { capital, dishes } from '../house'
 import { describeBurger } from '../burger/describe'
 import { layersOf } from '../burger/layers'
 import { burgerPrice } from '../burger/pricing'
@@ -32,7 +33,7 @@ export default function BurgerPage() {
   return (
     <div className="wrap burger-page">
       <Link href="/" className="back-link">
-        <Icon name="back" size={18} /> Burgers da casa
+        <Icon name="back" size={18} /> {capital(dishes)} da casa
       </Link>
       <div className="burger-grid">
         <section className="burger-stage" aria-label="Montagem do burger">

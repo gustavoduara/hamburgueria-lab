@@ -32,6 +32,10 @@ export type PaletteName =
   | 'pickle'
   | 'pickleSoft'
   | 'bun'
+  | 'cover' // fundo da capa; sem ela, usa a mostarda
+  | 'coverInk'
+  | 'coverButton'
+  | 'coverButtonInk'
 
 export type Brand =
   | { kind: 'empilha' }
@@ -83,7 +87,11 @@ export type House = {
   description: string // buscadores e prévia do link
   brand: Brand
   colors?: Partial<Record<PaletteName, string>>
+  // jeito dos cartões e botões: adesivo (contorno e sombra dura), reto (cantos secos) ou
+  // suave (sem contorno, sombra difusa)
+  shape?: 'adesivo' | 'reto' | 'suave'
   wall?: string // cor dos azulejos no 3D
+  dish?: 'burger' | 'xis' // como a casa chama o lanche nos botões e títulos
 
   order: OrderChannel
   // proposta para um restaurante que ainda não contratou: mostra o aviso no topo, pede aos
@@ -107,6 +115,7 @@ export type House = {
   about: { title: string; text: string }
   footer: string
 
+  menuNote?: string // aviso acima dos lanches da casa
   builder?: BuilderMenu
   burgers?: HouseBurger[]
   products?: SimpleProduct[]

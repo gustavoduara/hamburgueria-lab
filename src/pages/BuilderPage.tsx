@@ -17,7 +17,7 @@ import Icon from '../components/Icon'
 import BurgerStage from '../stage/BurgerStage'
 import PriceTicker from '../components/PriceTicker'
 import { changePrice, money } from '../lib/money'
-import { storageKey } from '../house'
+import { capital, dish, storageKey } from '../house'
 import { readJSON, removeKey, writeJSON } from '../lib/storage'
 import { useReducedMotion } from '../lib/motionPreference'
 import StepPanel from './builder/StepPanels'
@@ -130,7 +130,7 @@ export default function BuilderPage() {
         if (closing === 'finalizar') navigate('/finalizar')
         else {
           navigate('/')
-          showToast('Burger na sacola!', { href: '/sacola', label: 'Ver sacola' })
+          showToast(`${capital(dish)} na sacola!`, { href: '/sacola', label: 'Ver sacola' })
         }
       })
     }, wrap)

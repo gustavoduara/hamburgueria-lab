@@ -1,4 +1,5 @@
 import type { Dispatch } from 'react'
+import { dish } from '../../house'
 import {
   LIMITS,
   TOAST_PRICE,
@@ -303,7 +304,7 @@ export default function StepPanel({ step, config, base, dispatch, notify }: Pane
             </div>
           </fieldset>
           <section className="review card" aria-label="Resumo do seu burger">
-            <h3>Seu burger</h3>
+            <h3>Seu {dish}</h3>
             <ul>
               {describeBurger(config, base?.extras).map((line) => (
                 <li key={line}>{line}</li>

@@ -52,7 +52,7 @@
 .store-map {
   width: 100%;
   height: auto;
-  border: 1.5px solid var(--ink);
+  border: var(--line-thin);
   border-radius: 12px;
 }
 
